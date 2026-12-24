@@ -97,6 +97,8 @@ jobs:
         working-directory: be
         env:
           CHECK_BROWSER: ${{ github.event_name == 'workflow_dispatch' }}
+          SUPERPOS_APP_ORIGIN: http://127.0.0.1:4200
+          SUPERPOS_ALLOW_LOCAL_HTTP: '1'
         run: |
           "$RUNNER_TEMP/superpos" migrate
           "$RUNNER_TEMP/superpos" migrate
@@ -106,6 +108,11 @@ jobs:
           trap 'kill "$api_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8080/readyz
           if [[ "$CHECK_BROWSER" == true ]]; then
+            export SUPERPOS_E2E_USERNAME=m02.browser
+            SUPERPOS_E2E_PASSWORD="$(openssl rand -hex 24)"
+            export SUPERPOS_E2E_PASSWORD
+            echo "::add-mask::$SUPERPOS_E2E_PASSWORD"
+            printf '%s\n' "$SUPERPOS_E2E_PASSWORD" | "$RUNNER_TEMP/superpos" bootstrap "$SUPERPOS_E2E_USERNAME" "Example Administrator"
             (cd ../fe && npm run test:browser)
           fi
       - name: Stop isolated PostgreSQL

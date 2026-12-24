@@ -1,0 +1,943 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Herath SuperPOS Identity",
+    "version": "1.0.0",
+    "description": "P01 and P02 use a same-origin cookie session. All identity responses are non-cacheable."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/sessions": {
+      "post": {
+        "operationId": "signIn",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "description": "Must exactly match the configured browser origin.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              },
+              "example": {
+                "username": "example.admin",
+                "password": "example passphrase only"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Signed in",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Set-Cookie": {
+                "description": "Opaque session cookie. HTTPS mode uses __Host-superpos_session with Secure, HttpOnly, Path=/ and SameSite=Strict.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                },
+                "example": {
+                  "admin_id": "9e2fb940-8119-4704-9340-37b681679e53",
+                  "full_name": "Example Administrator",
+                  "username": "example.admin",
+                  "email_address": "desk@example.invalid",
+                  "phone_number": "0710000000",
+                  "preferred_language": "si",
+                  "account_status": "active",
+                  "last_login_at": "2026-12-24T04:00:00Z",
+                  "session_expires_at": "2026-12-24T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_request",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or session rejected",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_credentials",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or reauthentication rejected",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "request_forbidden",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many credential checks",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "too_many_attempts",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "unavailable",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/current": {
+      "delete": {
+        "operationId": "signOut",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "description": "Must exactly match the configured browser origin.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Session revoked",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Set-Cookie": {
+                "description": "Opaque session cookie. HTTPS mode uses __Host-superpos_session with Secure, HttpOnly, Path=/ and SameSite=Strict.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or session rejected",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "authentication_required",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or reauthentication rejected",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "request_forbidden",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "unavailable",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "getProfile",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Origin rejected",
+            "headers": {
+              "X-Request-ID": { "schema": { "type": "string", "format": "uuid" } },
+              "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "code": "request_forbidden",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Current profile",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                },
+                "example": {
+                  "admin_id": "9e2fb940-8119-4704-9340-37b681679e53",
+                  "full_name": "Example Administrator",
+                  "username": "example.admin",
+                  "email_address": "desk@example.invalid",
+                  "phone_number": "0710000000",
+                  "preferred_language": "si",
+                  "account_status": "active",
+                  "last_login_at": "2026-12-24T04:00:00Z",
+                  "session_expires_at": "2026-12-24T12:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or session rejected",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "authentication_required",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "unavailable",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateProfile",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "description": "Must exactly match the configured browser origin.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Send only changed fields. An empty email or phone clears it. Contact and password changes require the current password. A password change revokes all old sessions and issues a replacement.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePatch"
+              },
+              "example": {
+                "preferred_language": "si"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated profile",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Set-Cookie": {
+                "description": "Opaque session cookie. HTTPS mode uses __Host-superpos_session with Secure, HttpOnly, Path=/ and SameSite=Strict.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                },
+                "example": {
+                  "admin_id": "9e2fb940-8119-4704-9340-37b681679e53",
+                  "full_name": "Example Administrator",
+                  "username": "example.admin",
+                  "email_address": "desk@example.invalid",
+                  "phone_number": "0710000000",
+                  "preferred_language": "si",
+                  "account_status": "active",
+                  "last_login_at": "2026-12-24T04:00:00Z",
+                  "session_expires_at": "2026-12-24T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_request",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or session rejected",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "authentication_required",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or reauthentication rejected",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "request_forbidden",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid profile fields",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_field",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many credential checks",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "too_many_attempts",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "unavailable",
+                  "request_id": "7d54847a-bcbc-409f-93f4-bcaa15026870"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-superpos_session"
+      }
+    },
+    "schemas": {
+      "SignIn": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "format": "password",
+            "minLength": 1
+          }
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "admin_id",
+          "full_name",
+          "username",
+          "email_address",
+          "phone_number",
+          "preferred_language",
+          "account_status",
+          "last_login_at",
+          "session_expires_at"
+        ],
+        "properties": {
+          "admin_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email_address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "preferred_language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "si",
+              "ta"
+            ]
+          },
+          "account_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "locked",
+              "disabled"
+            ]
+          },
+          "last_login_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProfilePatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "email_address": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "phone_number": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "preferred_language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "si",
+              "ta"
+            ]
+          },
+          "current_password": {
+            "type": "string",
+            "maxLength": 256,
+            "format": "password",
+            "minLength": 1
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 256,
+            "format": "password",
+            "minLength": 15
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "request_id"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "invalid_credentials",
+              "authentication_required",
+              "request_forbidden",
+              "invalid_field",
+              "reauthentication_required",
+              "too_many_attempts",
+              "unavailable"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "full_name",
+              "email_address",
+              "phone_number",
+              "preferred_language",
+              "current_password",
+              "new_password"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

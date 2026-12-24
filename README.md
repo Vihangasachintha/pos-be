@@ -19,6 +19,26 @@ The script creates `.env` if needed, starts PostgreSQL, applies pending migratio
 
 `curl.exe -fsS http://127.0.0.1:8080/healthz` checks Go liveness. `curl.exe -fsS http://127.0.0.1:8080/readyz` checks database connectivity and returns HTTP 503 if it fails. Stop the API with Ctrl+C. Run `docker compose down` from `be` to stop the database while retaining its local volume.
 
+## Bootstrap and administer accounts
+
+From `be`, use the local helper with the development database. The helper prompts for the password with input hidden.
+
+```powershell
+.\start-backend.ps1 -AdminCommand bootstrap -Username example.admin -FullName 'Example Administrator'
+.\start-backend.ps1 -AdminCommand admin-add -Username example.second -FullName 'Example Second Administrator'
+.\start-backend.ps1 -AdminCommand admin-status -Username example.second -Status locked
+```
+
+Bootstrap works once on an empty account directory. Additional accounts are named and initially active. Status may be `active`, `locked` or `disabled`. Locking or disabling an account revokes its sessions, and the last active administrator cannot be locked or disabled through the maintenance command. Reactivate an account with `-Status active`.
+
+For the local development account, run `.\dev\seed-admin.ps1` from `be` and enter the password at the hidden prompt. The seeder creates username `pos` with profile email `pos@gmail.com` on an empty loopback `superpos_dev` database. It accepts a development password of 12–256 characters. Sign in with the username `pos`.
+
+For controlled maintenance on an authorized service host, set `SUPERPOS_MIGRATION_URL` through the secret manager and call the same binary commands directly. Supply a passphrase of 15–256 characters as one UTF-8 line on standard input for `bootstrap USERNAME FULL_NAME` and `admin-add USERNAME FULL_NAME`. `admin-status USERNAME STATUS` requires no password input. Use an approved secret input mechanism for automated provisioning.
+
+The local helper configures the browser origin as `http://127.0.0.1:4200`. Direct `serve` requires `SUPERPOS_APP_ORIGIN`. Set it to the exact HTTPS application origin in deployed environments, for example `https://pos.example.invalid`. Terminate TLS at a trusted reverse proxy, route `/api/` to Go and keep the Go listener and PostgreSQL private. For local development only, `SUPERPOS_ALLOW_LOCAL_HTTP=1` permits a loopback HTTP origin and requires a loopback Go listener. `SUPERPOS_SESSION_TTL` defaults to `8h` and accepts durations from `1m` through `24h`.
+
+Apply migrations as the database owner with the existing `superpos_app` runtime role provisioned. The runtime role may append audit evidence. Read audits through a separate restricted operator connection. The deployed session lifetime, audit retention and recovery ownership require production acceptance.
+
 ## Verification
 
 From `be`, prepare PostgreSQL and set the test database URL in the current PowerShell session before running the backend checks.
@@ -34,7 +54,7 @@ go test -v -count=1 -tags=integration ./...
 go build -o bin/superpos.exe ./cmd/superpos
 ```
 
-The integration tests create a unique disposable schema in `superpos_test` and exercise clean migration, repeat, rollback and upgrade. The migration marker records a version in Goose's technical metadata. The scheduled alert entry point belongs to M09.
+The integration tests create disposable schemas in `superpos_test`. They exercise clean install, repeat, rollback, the M01-to-M02 upgrade and the identity API using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
 
 ## Integration with the frontend
 

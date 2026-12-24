@@ -5,7 +5,7 @@ This register records observed verification and outstanding acceptance. Keep the
 | Phase | Scope | Status | Evidence and outstanding decision |
 | --- | --- | --- | --- |
 | M01 | Baseline and contracts | Accepted | Owner accepted the documented development baseline on 2026-12-24. [Verification](#m01-prerequisite-recheck--2026-12-24) · [Decision record](M01_DECISIONS.md) |
-| M02 | Accounts, session security and the V32 shell | Blocked | The audit design decision is pending under the [M02 entry conditions](Herath_SuperPOS_Phases.md#m02--accounts-session-security-and-the-v32-shell). |
+| M02 | Accounts, session security and the V32 shell | Verified | P01–P02 and T01 passed locally on 2026-12-24 in all three languages. [M02 run record](#m02-run-record--2026-12-24) |
 | M03 | Field settings, languages and suppliers | Pending | — |
 | M04 | Catalogue, product search and pricing | Pending | — |
 | M05 | Locations, receipts and batch posting | Pending | — |
@@ -23,7 +23,7 @@ Follow the exact scenarios on plan pp. 47–48. Repeat the full set in M11. The 
 
 | ID | Scenario | Phase numbers | Result and evidence |
 | --- | --- | --- | --- |
-| T01 | Session revocation and language | 02 | Pending. The current M01 API returns 404 for `GET /api/v1/me`. The acceptance case requires 401 for a revoked session and a cleared profile in each browser language. [M02 exit conditions](Herath_SuperPOS_Phases.md#m02--accounts-session-security-and-the-v32-shell) |
+| T01 | Session revocation and language | 02 | Passed in English, Sinhala and Tamil. Saved preferences survived sign-in, former cookies returned HTTP 401, and Back exposed no cached profile. [API test](../../internal/httpapi/identity_integration_test.go) · [Browser test](../../../fe/test/browser/identity.spec.ts) |
 | T02 | Storage Location round trip | 03, 05, 10 | Pending |
 | T03 | Supplier history and classification | 03–05 | Pending |
 | T04 | Leading-zero barcode and immutable sale price | 04, 06, 08 | Pending |
@@ -61,7 +61,7 @@ Windows amd64 working tree, before the first commit in the supplied root. Node 2
 | Source-only rehearsal | Repeated Go race and integration tests and rebuilt the executable from `.work/clean-m01`. Ran `npm.cmd ci --offline --no-fund --no-audit`, generated-type drift check, all four Node tests, Angular type check, build and Edge smoke from the copy. All passed using the isolated PostgreSQL service and verified Go API. [Repeatable commands](../../README.md#verification) |
 | CI | Added a GitHub Actions workflow for a unified workspace checkout. A remote run remains pending. [Workflow](../../.github/workflows/m01.yml) |
 
-Gate requires the owner to accept the scope, legacy source and decisions in the register. The next implementation task, once authorized, is the T01 revoked-session failure case and the approved audit design. The T01–T20 results above remain pending for their assigned workflow milestones.
+At the end of this run, M01 owner acceptance was pending and T01–T20 were assigned to their respective milestones.
 
 ## M01 prerequisite recheck · 2026-12-24
 
@@ -79,11 +79,40 @@ Rechecked the current Windows workspace using Go 1.26.4, Node 22.20.0 and npm 10
 
 The owner approved the M01 development baseline. The running Docker PostgreSQL 18.7 instance reported healthy at `127.0.0.1:15432`. Read-only TCP queries authenticated `superpos_app` to `superpos_dev` and `superpos_migrator` to both `superpos_dev` and `superpos_test`. The effective Compose credentials matched the running container. Goose reported baseline migration version 1 applied. The Go API returned HTTP 200 and `{"status":"ok"}` from `/readyz`. [Compose](../../compose.yaml) · [Baseline SQL](../../migrations/00001_baseline.sql)
 
-M02 awaits a decision on the proposed append-only `audit_events` table. T01 will need to show that a replay of the old session receives HTTP 401, that Back exposes no cached profile, and that the saved preference survives a new sign-in in English, Sinhala and Tamil. [Decisions](M01_DECISIONS.md) · [Phase plan](Herath_SuperPOS_Phases.md#m02--accounts-session-security-and-the-v32-shell)
+The continuation on 2026-12-24 resolved the append-only `audit_events` design for local M02 development. T01 requires HTTP 401 on replay of the old cookie, no cached profile after browser Back, and a saved preference that survives sign-in in English, Sinhala and Tamil. [Decisions](M01_DECISIONS.md) · [Phase plan](Herath_SuperPOS_Phases.md#m02--accounts-session-security-and-the-v32-shell)
 
 ## Two-repository layout verification · 2026-12-24
 
 The backend now owns the local Docker setup, database migrations, canonical OpenAPI contract, shared fixtures and progress records. The frontend owns the Angular build and generated TypeScript types. In `be`, the relocated PowerShell launcher found the existing PostgreSQL 18.7 volume and reported zero pending migrations. Go formatting, vet, race-enabled PostgreSQL integration tests and build passed. An Angular-only copy passed a locked install, type checking and production build. With both checkouts available, generated contract drift, four Node tests, the local workbook hash check and Edge readiness passed. The two GitHub Actions workflows passed local YAML and shell syntax checks. Remote runs are pending. [Backend setup](../../README.md) · [Frontend setup](../../../fe/README.md)
+
+## M02 run record · 2026-12-24
+
+P01–P02 work in the separate backend and frontend repositories. The run used local changes on top of backend `11a3de9` and frontend `2c02600`. The M01 development baseline was already accepted. Local verification uses temporary PostgreSQL 18.7 databases and synthetic named administrators on Windows. [M01 acceptance](#m01-owner-acceptance-and-local-database-check--2026-12-24)
+
+- Migration 00002 adds the two business identity tables and one technical audit table. Account provisioning and status changes use operator commands. Runtime access to audits is insert-only. The API uses Argon2id, digested opaque sessions, exact-origin checks, rate limits and password reauthentication for contact or credential changes. [Migration](../../migrations/00002_identity.sql) · [Identity contract](../../contracts/identity.openapi.json)
+- The Angular app provides sign-in and a protected account view with the V32 Graphite and Pearl themes, English, Sinhala and Tamil, and session-aware navigation. [Account page](../../../fe/src/app/account.html) · [Locale dictionaries](../../../fe/src/app/messages.json)
+- Development defaults are an eight-hour absolute session, per-name sign-in limits, a 15-character minimum passphrase, and current-password confirmation for contact changes. All three languages are enabled for M02. The deployment session duration, audit retention and recovery ownership still require production acceptance. [Operator guide](../../README.md#bootstrap-and-administer-accounts)
+
+| Check | Observed result and evidence |
+| --- | --- |
+| Go and PostgreSQL | `gofmt -l cmd internal migrations`, `go mod tidy -diff`, `go mod verify`, `go vet ./...`, `go test -count=1 ./...`, and the Go executable build passed. `go test -race -v -count=1 -tags=integration ./...` passed on PostgreSQL 18.7. Verified clean migration, repeat, forced rollback, forward upgrade, anonymous and origin denials, expired, revoked, locked and disabled sessions, rate limits, concurrent last-active protection, password rotation, and runtime audit privileges and redaction. [Migration tests](../../internal/database/migration_integration_test.go) · [Identity tests](../../internal/httpapi/identity_integration_test.go) |
+| Angular build | A source-only frontend copy passed `npm.cmd ci --prefer-offline --no-fund --no-audit`, `npm.cmd run typecheck` and `npm.cmd run build`. The final workspace passed the type check and production build after the mobile toolbar adjustment. [Angular configuration](../../../fe/angular.json) |
+| Contracts and translations | `npm.cmd run generate:api -- --check`, six Node tests with `npm.cmd test`, and the local workbook hash check with `npm.cmd run test:workbook` passed. The P11 contract and fixture checks still pass. [Identity contract and locale tests](../../../fe/test/identity.test.mjs) · [P11 tests](../../../fe/test/p11.test.mjs) |
+| Edge browser and visual checks | `npm.cmd run test:browser` passed four tests against the Angular proxy, real Go service and disposable PostgreSQL. T01 covered saved language, draft and focus continuity during language changes, cross-tab logout, Back navigation and revoked-cookie replay in all three languages. The suite also checked readiness, generic login failure, unsafe return URLs, contact reauthentication and password rotation. Verified Graphite and Pearl layouts at 1440×800, 1366×768, 1024×768, 768×1024, 390×844 and 320×640, plus 200% root font size at 320 CSS px. [Browser tests](../../../fe/test/browser/identity.spec.ts) · [Local screenshots](../../../fe/test-results/identity-T01-saves-all-thr-2a75a-nd-protects-Back-navigation/) |
+
+The local M02 exit gate passed. Remote CI, independent production access review, and review of the Sinhala and Tamil copy by fluent speakers remain pending. M03 remains pending.
+
+### Local sign-in asset follow-up
+
+The Angular process on port 4200 predated the M02 asset and proxy configuration. A fresh server returned JavaScript for `/theme.js`. Added the Herath favicon and a regression test for both assets on a direct sign-in visit. Applied migration 00002 to the loopback development database and restarted the local Go and Angular processes. At `http://localhost:4200`, the script and favicon returned HTTP 200 with JavaScript and icon MIME types, and the unauthenticated profile request returned HTTP 401 JSON. Verified that Edge rendered the saved theme with no theme or favicon console errors. The Angular type check, production build and all five browser tests passed. [Asset regression](../../../fe/test/browser/readiness.spec.ts)
+
+### Local administrator seeder
+
+Added an explicit one-time seeder for the empty loopback `superpos_dev` account directory. It reused the identity transaction and Argon2id hashing, accepted the requested development-length password through a hidden prompt, and wrote an audit event. The standard bootstrap and password-change checks still require at least 15 characters. The local seeded account signed in with HTTP 201 and its verification session signed out with HTTP 204. Go vet and the race-enabled PostgreSQL tests passed. [Seeder](../../dev/seed-admin.ps1) · [Target and password checks](../../internal/identity/development_seed_test.go)
+
+### Shared layout decision · 2026-12-24
+
+Use the full-width Account shell for future signed-in pages. The shell uses 16 px side padding on desktop and 12 px below 768 px. Both Graphite and Pearl passed the outer spacing checks at 1,920 px and the existing smaller browser viewports. [Frontend guide](../../../fe/AGENTS.md#shell-and-geometry) · [Shell styles](../../../fe/src/styles.css) · [Browser checks](../../../fe/test/browser/identity.spec.ts)
 
 ## Run record template
 

@@ -53,11 +53,16 @@ func TestMigrationLifecycle(t *testing.T) {
 	db := stdlib.OpenDB(*config)
 	defer db.Close()
 
-	first, err := Migrate(ctx, db, migrations.Files)
+	baseline, err := migrations.Files.ReadFile("00001_baseline.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := fstest.MapFS{"00001_baseline.sql": {Data: baseline}}
+	first, err := Migrate(ctx, db, files)
 	if err != nil || len(first) != 1 {
 		t.Fatalf("fresh migration: applied %d, error %v", len(first), err)
 	}
-	repeat, err := Migrate(ctx, db, migrations.Files)
+	repeat, err := Migrate(ctx, db, files)
 	if err != nil || len(repeat) != 0 {
 		t.Fatalf("repeated migration: applied %d, error %v", len(repeat), err)
 	}
@@ -79,29 +84,24 @@ func TestMigrationLifecycle(t *testing.T) {
 	}
 	assertVersion(1)
 
-	baseline, err := migrations.Files.ReadFile("00001_baseline.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	files := fstest.MapFS{
-		"00001_baseline.sql": {Data: baseline},
-		"00002_probe.sql":    {Data: []byte("-- +goose Up\nCREATE TABLE migration_probe (id integer PRIMARY KEY);\nINSERT INTO migration_probe VALUES (1), (1);\n")},
-	}
+	files["00002_probe.sql"] = &fstest.MapFile{Data: []byte("-- +goose Up\nCREATE TABLE migration_probe (id integer PRIMARY KEY);\nINSERT INTO migration_probe VALUES (1), (1);\n")}
 	if _, err := Migrate(ctx, db, files); err == nil {
 		t.Fatal("duplicate primary key should fail migration")
 	}
 	assertTable("migration_probe", false)
 	assertVersion(1)
 
-	files["00002_probe.sql"].Data = []byte("-- +goose Up\nCREATE TABLE migration_probe (id integer PRIMARY KEY);\nINSERT INTO migration_probe VALUES (1);\n")
-	upgrade, err := Migrate(ctx, db, files)
+	upgrade, err := Migrate(ctx, db, migrations.Files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("upgrade: applied %d, error %v", len(upgrade), err)
 	}
 	assertVersion(2)
-	var id int
-	if err := db.QueryRowContext(ctx, "SELECT id FROM migration_probe").Scan(&id); err != nil || id != 1 {
-		t.Fatalf("upgrade read-back: got %d, error %v", id, err)
+	for _, name := range []string{"admin_accounts", "admin_sessions", "audit_events"} {
+		assertTable(name, true)
+	}
+	repeat, err = Migrate(ctx, db, migrations.Files)
+	if err != nil || len(repeat) != 0 {
+		t.Fatalf("repeated identity upgrade: applied %d, error %v", len(repeat), err)
 	}
 	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
 }

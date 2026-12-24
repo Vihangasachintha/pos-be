@@ -1,8 +1,27 @@
 param(
-    [switch]$MigrateOnly
+    [switch]$MigrateOnly,
+    [ValidateSet('bootstrap', 'admin-add', 'admin-status', 'seed-dev-admin')]
+    [string]$AdminCommand,
+    [string]$Username,
+    [string]$FullName,
+    [string]$EmailAddress,
+    [ValidateSet('active', 'locked', 'disabled')]
+    [string]$Status
 )
 
 $ErrorActionPreference = 'Stop'
+if ($AdminCommand -and ($MigrateOnly -or -not $Username)) {
+    throw 'Use -AdminCommand with -Username to run one administrator maintenance command.'
+}
+if ($AdminCommand -eq 'admin-status' -and -not $Status) {
+    throw 'Supply -Status when setting an administrator status.'
+}
+if ($AdminCommand -in @('bootstrap', 'admin-add', 'seed-dev-admin') -and -not $FullName) {
+    throw 'Supply -FullName when provisioning an administrator.'
+}
+if ($AdminCommand -eq 'seed-dev-admin' -and -not $EmailAddress) {
+    throw 'Supply -EmailAddress when seeding a development administrator.'
+}
 Push-Location $PSScriptRoot
 try {
     if (-not (Test-Path -LiteralPath .env)) {
@@ -29,6 +48,31 @@ try {
         $env:SUPERPOS_MIGRATION_URL = "postgres://superpos_migrator:$migrationPassword@$address/superpos_dev?sslmode=disable"
         go run ./cmd/superpos migrate
         if ($LASTEXITCODE -ne 0) { throw 'Database migration failed.' }
+        if ($AdminCommand -eq 'admin-status') {
+            go run ./cmd/superpos admin-status $Username $Status
+            if ($LASTEXITCODE -ne 0) { throw 'Could not update the administrator status.' }
+            return
+        }
+        if ($AdminCommand) {
+            $goArguments = @('run', './cmd/superpos', $AdminCommand, $Username, $FullName)
+            if ($AdminCommand -eq 'seed-dev-admin') {
+                $goArguments = @('run', './dev/seed-admin.go', $Username, $FullName, $EmailAddress)
+            }
+            $secret = Read-Host 'Administrator password' -AsSecureString
+            $secretHandle = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+            $originalOutputEncoding = $OutputEncoding
+            try {
+                $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+                [Runtime.InteropServices.Marshal]::PtrToStringBSTR($secretHandle) |
+                    go @goArguments
+                if ($LASTEXITCODE -ne 0) { throw 'Could not provision the administrator.' }
+            } finally {
+                $OutputEncoding = $originalOutputEncoding
+                [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($secretHandle)
+                $secret.Dispose()
+            }
+            return
+        }
     } finally {
         $env:SUPERPOS_MIGRATION_URL = $originalMigrationUrl
     }
@@ -39,12 +83,20 @@ try {
     }
 
     $originalDatabaseUrl = $env:SUPERPOS_DATABASE_URL
+    $originalOrigin = $env:SUPERPOS_APP_ORIGIN
+    $originalAllowLocal = $env:SUPERPOS_ALLOW_LOCAL_HTTP
     try {
         $env:SUPERPOS_DATABASE_URL = "postgres://superpos_app:$runtimePassword@$address/superpos_dev?sslmode=disable"
+        if (-not $env:SUPERPOS_APP_ORIGIN) {
+            $env:SUPERPOS_APP_ORIGIN = 'http://127.0.0.1:4200'
+            $env:SUPERPOS_ALLOW_LOCAL_HTTP = '1'
+        }
         go run ./cmd/superpos serve
         exit $LASTEXITCODE
     } finally {
         $env:SUPERPOS_DATABASE_URL = $originalDatabaseUrl
+        $env:SUPERPOS_APP_ORIGIN = $originalOrigin
+        $env:SUPERPOS_ALLOW_LOCAL_HTTP = $originalAllowLocal
     }
 } finally {
     Pop-Location

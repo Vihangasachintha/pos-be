@@ -12,6 +12,10 @@ type databaseProbe interface {
 }
 
 func New(db databaseProbe) http.Handler {
+	return newMux(db)
+}
+
+func newMux(db databaseProbe) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeStatus(w, http.StatusOK, "{\"status\":\"ok\"}\n")
