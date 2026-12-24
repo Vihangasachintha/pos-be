@@ -99,4 +99,4 @@ Apply to receiving, adjustments, sales, collections and refunds. For external se
 
 ## Backend commit messages
 
-Follow the project guide's commit-message rules after phase approval. Review the backend Git status and staged changes. When approved files are unstaged, include `git -C .\be add -- <paths>` before `git -C .\be commit -m "<type>(<phase>): <backend summary>" -m "<body>"`. In the body, describe the approved Go, schema, migration or integration work and the checks that verified it.
+Follow the project guide when the owner approves a named phase. Check backend status, staged changes and recent commits. If that phase is already committed, report its SHA and subject. For approved uncommitted changes, give the owner terminal-ready PowerShell commands to run manually, with scoped staging and `git -C .\be commit -m "<type>(<approved-phase>): <backend summary>" -m "<body>"`. Use the lowercase approved phase ID and describe that phase's Go, schema, migration or integration work and its verification. For mixed files such as `docs/superpos/PROGRESS.md`, provide a command that stages only the approved lines.

@@ -915,7 +915,8 @@
               "invalid_credentials",
               "authentication_required",
               "request_forbidden",
-              "invalid_field",
+          "invalid_field",
+          "field_hidden",
               "reauthentication_required",
               "too_many_attempts",
               "unavailable"

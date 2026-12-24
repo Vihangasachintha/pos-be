@@ -1,6 +1,6 @@
 //go:build integration
 
-package database
+package database_test
 
 import (
 	"context"
@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 
+	"herathsuperpos/backend/internal/database"
 	"herathsuperpos/backend/internal/httpapi"
 	"herathsuperpos/backend/migrations"
 )
@@ -58,11 +59,11 @@ func TestMigrationLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	files := fstest.MapFS{"00001_baseline.sql": {Data: baseline}}
-	first, err := Migrate(ctx, db, files)
+	first, err := database.Migrate(ctx, db, files)
 	if err != nil || len(first) != 1 {
 		t.Fatalf("fresh migration: applied %d, error %v", len(first), err)
 	}
-	repeat, err := Migrate(ctx, db, files)
+	repeat, err := database.Migrate(ctx, db, files)
 	if err != nil || len(repeat) != 0 {
 		t.Fatalf("repeated migration: applied %d, error %v", len(repeat), err)
 	}
@@ -85,13 +86,19 @@ func TestMigrationLifecycle(t *testing.T) {
 	assertVersion(1)
 
 	files["00002_probe.sql"] = &fstest.MapFile{Data: []byte("-- +goose Up\nCREATE TABLE migration_probe (id integer PRIMARY KEY);\nINSERT INTO migration_probe VALUES (1), (1);\n")}
-	if _, err := Migrate(ctx, db, files); err == nil {
+	if _, err := database.Migrate(ctx, db, files); err == nil {
 		t.Fatal("duplicate primary key should fail migration")
 	}
 	assertTable("migration_probe", false)
 	assertVersion(1)
 
-	upgrade, err := Migrate(ctx, db, migrations.Files)
+	delete(files, "00002_probe.sql")
+	identitySQL, err := migrations.Files.ReadFile("00002_identity.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00002_identity.sql"] = &fstest.MapFile{Data: identitySQL}
+	upgrade, err := database.Migrate(ctx, db, files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("upgrade: applied %d, error %v", len(upgrade), err)
 	}
@@ -99,9 +106,32 @@ func TestMigrationLifecycle(t *testing.T) {
 	for _, name := range []string{"admin_accounts", "admin_sessions", "audit_events"} {
 		assertTable(name, true)
 	}
-	repeat, err = Migrate(ctx, db, migrations.Files)
+	var valid bool
+	if _, err := db.ExecContext(ctx, `
+		INSERT INTO admin_accounts (full_name, username, password_hash, phone_number, preferred_language)
+		VALUES ('Synthetic Administrator', 'm03.upgrade', 'fixture-only', '0712345678', 'ta')
+	`); err != nil {
+		t.Fatal(err)
+	}
+	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("M02 to M03 upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(3)
+	for _, name := range []string{"language_settings", "field_settings", "suppliers"} {
+		assertTable(name, true)
+	}
+	if err := db.QueryRowContext(ctx, `
+		SELECT EXISTS (SELECT 1 FROM admin_accounts WHERE username = 'm03.upgrade'
+			AND phone_number = '0712345678' AND preferred_language = 'ta')
+			AND (SELECT count(*) FROM field_settings WHERE enabled) = 170
+			AND (SELECT count(*) FROM language_settings WHERE default_language = 'en'
+				AND english_enabled AND sinhala_enabled AND tamil_enabled) = 1`).Scan(&valid); err != nil || !valid {
+		t.Fatalf("upgrade should preserve administrators and seed the M03 configuration: %t, %v", valid, err)
+	}
+	repeat, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(repeat) != 0 {
-		t.Fatalf("repeated identity upgrade: applied %d, error %v", len(repeat), err)
+		t.Fatalf("repeated M03 upgrade: applied %d, error %v", len(repeat), err)
 	}
 	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
 }
@@ -114,7 +144,7 @@ func TestReadinessAgainstPostgres(t *testing.T) {
 	}
 	check := func(databaseURL string, wantStatus int, wantBody string) {
 		t.Helper()
-		probe, err := Open(databaseURL)
+		probe, err := database.Open(databaseURL)
 		if err != nil {
 			t.Fatal(err)
 		}

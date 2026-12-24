@@ -5,8 +5,8 @@ This register records observed verification and outstanding acceptance. Keep the
 | Phase | Scope | Status | Evidence and outstanding decision |
 | --- | --- | --- | --- |
 | M01 | Baseline and contracts | Accepted | Owner accepted the documented development baseline on 2026-12-24. [Verification](#m01-prerequisite-recheck--2026-12-24) · [Decision record](M01_DECISIONS.md) |
-| M02 | Accounts, session security and the V32 shell | Verified | P01–P02 and T01 passed locally on 2026-12-24 in all three languages. [M02 run record](#m02-run-record--2026-12-24) |
-| M03 | Field settings, languages and suppliers | Pending | — |
+| M02 | Accounts, session security and the V32 shell | Accepted | Owner confirmed M02 complete on 2026-12-24. P01–P02 and T01 passed locally in all three languages. [M02 run record](#m02-run-record--2026-12-24) |
+| M03 | Field settings, languages and suppliers | Verified | Local exit gate passed on 2026-12-24. [M03 run record](#m03-run-record--2026-12-24) |
 | M04 | Catalogue, product search and pricing | Pending | — |
 | M05 | Locations, receipts and batch posting | Pending | — |
 | M06 | Inventory, corrections, issue and return | Pending | — |
@@ -24,8 +24,8 @@ Follow the exact scenarios on plan pp. 47–48. Repeat the full set in M11. The 
 | ID | Scenario | Phase numbers | Result and evidence |
 | --- | --- | --- | --- |
 | T01 | Session revocation and language | 02 | Passed in English, Sinhala and Tamil. Saved preferences survived sign-in, former cookies returned HTTP 401, and Back exposed no cached profile. [API test](../../internal/httpapi/identity_integration_test.go) · [Browser test](../../../fe/test/browser/identity.spec.ts) |
-| T02 | Storage Location round trip | 03, 05, 10 | Pending |
-| T03 | Supplier history and classification | 03–05 | Pending |
+| T02 | Storage Location round trip | 03, 05, 10 | M03 portion passed. Two sessions disabled and restored the parent and inherited visibility, and preview showed linked controls. Receipt default and historical locations are due in M05. [API](../../internal/httpapi/administration_integration_test.go) · [Browser](../../../fe/test/browser/administration.spec.ts) |
+| T03 | Supplier history and classification | 03–05 | M03 portion passed. Normalized phone search preserved the leading zero. A synthetic restricted receipt reference survived deactivation, and the inactive supplier was excluded from new purchase lookup. Category edits and actual receipt history are due in M04–M05. [API](../../internal/httpapi/administration_integration_test.go) · [Browser](../../../fe/test/browser/administration.spec.ts) |
 | T04 | Leading-zero barcode and immutable sale price | 04, 06, 08 | Pending |
 | T05 | Receipt replay and value | 05–06 | Pending |
 | T06 | Damage, disposal and stale count | 06 | Pending |
@@ -39,8 +39,8 @@ Follow the exact scenarios on plan pp. 47–48. Repeat the full set in M11. The 
 | T14 | Same key with different payload | 07 | Pending |
 | T15 | Interrupted split refund | 08 | Pending |
 | T16 | Concurrent final-unit credit | 08 | Pending |
-| T17 | Stale settings revision | 03 | Pending |
-| T18 | All switches and placements | 03, 10 | Pending |
+| T17 | Stale settings revision | 03 | Passed. Stale writes returned HTTP 409 and one of two concurrent writers committed. The browser retained the draft and offered comparison and rebase. [API](../../internal/httpapi/administration_integration_test.go) · [Browser](../../../fe/test/browser/administration.spec.ts) |
+| T18 | All switches and placements | 03, 10 | M03 portion passed. All 170 switches toggled and restored, all 310 mapped occurrences matched the workbook, and the supplier phone switch left Account phone visible. Rendered coverage across later workflows is due in M10. [API](../../internal/httpapi/administration_integration_test.go) · [Browser](../../../fe/test/browser/administration.spec.ts) |
 | T19 | Expiry and warning boundaries | 06, 09–10 | Pending |
 | T20 | Isolated restore including images and configuration | 11 | Pending |
 
@@ -113,6 +113,27 @@ Added an explicit one-time seeder for the empty loopback `superpos_dev` account 
 ### Shared layout decision · 2026-12-24
 
 Use the full-width Account shell for future signed-in pages. The shell uses 16 px side padding on desktop and 12 px below 768 px. Both Graphite and Pearl passed the outer spacing checks at 1,920 px and the existing smaller browser viewports. [Frontend guide](../../../fe/AGENTS.md#shell-and-geometry) · [Shell styles](../../../fe/src/styles.css) · [Browser checks](../../../fe/test/browser/identity.spec.ts)
+
+## M03 run record · 2026-12-24
+
+P03–P04 on Windows with Go 1.26.4, Node 22.20.0, npm 10.9.3, PostgreSQL 18.7, Playwright 1.65.2 and Microsoft Edge 159.0.4402.72. Working trees based on backend `0b9432c` and frontend `297fc78`. Read the root guide from the supplied archive, both current area guides, the shared project guide, the phase plan, the progress register and P03–P04 source sections. Checked the workbook hash before using its mapping. Used disposable PostgreSQL databases with synthetic administrators and suppliers. [Phase](Herath_SuperPOS_Phases.md#m03--field-settings-languages-and-suppliers) · [Workbook mapping](fields-reference.json)
+
+- Migration 00003 seeds one language policy with English as the default, all three languages enabled and all 170 fields on. The runtime role may update switches and policy and may create or update suppliers. The registry uses the workbook hash in its placement version. Updates compare snapshot revisions under a transaction lock and write redacted audit evidence in the same transaction. The four Storage Location child switches retain their saved values while inheriting parent visibility. [Migration](../../migrations/00003_administration.sql) · [Configuration](../../internal/settings/settings.go)
+- The supplier directory uses server-side filtering, UUID cursors and full filtered totals. Phone search compares digits while retaining the leading zero and the stored display formatting. Matching company and contact details require explicit duplicate confirmation. Deactivation preserves the supplier UUID, and the shared active lookup and transaction-aware eligibility check exclude inactive suppliers from new purchases. [Catalogue](../../internal/catalogue/suppliers.go) · [OpenAPI](../../contracts/administration.openapi.json)
+- The shared V32 shell loads configuration before protected forms. Field and language changes refresh other signed-in tabs. The settings pages support preview, cancel, confirmed reset and conflict comparison. Supplier and Account controls use distinct workbook keys and omit hidden values on ordinary edits. [Settings](../../../fe/src/app/field-settings.html) · [Supplier directory](../../../fe/src/app/suppliers.html) · [Account](../../../fe/src/app/account.html)
+
+| Check | Observed result and evidence |
+| --- | --- |
+| M02 entry gate | Confirmed the M01 development acceptance and M02's recorded dependencies. Reran the M02 Go race-enabled integration suite and all five Edge tests on fresh PostgreSQL 18.7. T01 passed in all three languages, including revoked-cookie replay and Back navigation. The pre-change Angular type check, build, six Node tests, contract drift check and workbook hash check passed. [M01 acceptance](#m01-owner-acceptance-and-local-database-check--2026-12-24) · [M02 tests](../../../fe/test/browser/identity.spec.ts) |
+| Go and migration | `gofmt -l cmd internal migrations docs/superpos/reference.go`, `go mod tidy -diff`, `go mod verify`, `go vet -tags=integration ./...`, `go test -race -count=1 ./...`, and `go build -o ../.work/phase-check.exe ./cmd/superpos` passed. The CLI applied three migrations on a fresh database and zero on repeat. `go test -race -v -count=1 -tags=integration ./...` passed with the M02-to-M03 upgrade, seed replay, read-back, forced rollback, concurrent settings writes, restricted runtime permissions, and supplier eligibility and history. [Migration tests](../../internal/database/migration_integration_test.go) · [Administration tests](../../internal/httpapi/administration_integration_test.go) |
+| Angular and contracts | `npm.cmd run generate:api -- --check`, `npm.cmd test` (eight tests), `npm.cmd run test:workbook`, `npm.cmd run typecheck`, and `npm.cmd run build` passed. Checked all three message dictionaries, workbook placement labels and the P11, identity and administration contracts. [Contract tests](../../../fe/test/administration.test.mjs) · [Workbook check](../../../fe/test/workbook-check.mjs) |
+| Edge acceptance | `npm.cmd run test:browser` passed all eight tests through the Angular proxy with the Go API and PostgreSQL. T02, T03, T17 and M03's portion of T18 passed their browser scenarios, and T01 passed again. Checked store-default fallback for a disabled saved preference, both V32 themes at 1440×800, 1366×768, 1024×768, 768×1024, 390×844 and 320×640, and settings reflow at 200% text size. The rerun verified the fixes for the 200% overflow and Escape focus restoration. [Browser tests](../../../fe/test/browser/administration.spec.ts) · [Local screenshots](../../../fe/test-results/administration-store-langu-6390a-ens-and-all-three-languages/) |
+
+The M03 local exit gate passed. Independent fluent review of Sinhala and Tamil copy, remote paired CI and owner acceptance remain pending. Receiving and historical-location checks for T02–T03 and rendered coverage for all T18 placements depend on the later workflows specified in the plan. M04 remains pending.
+
+### Local development startup follow-up
+
+The Angular server at `http://localhost:4200` was proxying to the M02 Go executable on port 8080, and `superpos_dev` was at migration 2. Applied migration 00003 to the loopback development database and restarted the Go API with the M03 build and the matching browser origin. A read-only query confirmed version 3, 170 enabled switches and one store language row. Through the Angular proxy, `/readyz` returned HTTP 200 and the field settings, language settings, supplier list and active lookup returned the expected HTTP 401 for an anonymous request. [Migration](../../migrations/00003_administration.sql)
 
 ## Run record template
 

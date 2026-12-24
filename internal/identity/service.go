@@ -9,6 +9,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"time"
+
+	"herathsuperpos/backend/internal/database"
+	"herathsuperpos/backend/internal/settings"
 )
 
 type Service struct {
@@ -215,6 +218,34 @@ func (s *Service) Update(ctx context.Context, token, requestID string, patch Pro
 		return empty, "", err
 	}
 	defer tx.Rollback()
+
+	if fields := patch.changedProfileFields(); len(fields) > 0 {
+		if err := settings.LockConfiguration(ctx, tx, false); err != nil {
+			return empty, "", err
+		}
+		visibility, err := settings.ReadVisibility(ctx, tx)
+		if err != nil {
+			return empty, "", err
+		}
+		for _, field := range fields {
+			key := field
+			if key == "email_address" || key == "phone_number" {
+				key = "admin_" + key
+			}
+			if !visibility.Enabled(key) {
+				return empty, "", database.HiddenField(field)
+			}
+		}
+		if patch.Language != nil {
+			languages, err := settings.ReadLanguages(ctx, tx)
+			if err != nil {
+				return empty, "", err
+			}
+			if !languages.Enabled(*patch.Language) {
+				return empty, "", FieldError("preferred_language")
+			}
+		}
+	}
 
 	digest := tokenDigest(token)
 	current, err := lockSession(ctx, tx, digest)

@@ -39,13 +39,21 @@ The local helper configures the browser origin as `http://127.0.0.1:4200`. Direc
 
 Apply migrations as the database owner with the existing `superpos_app` runtime role provisioned. The runtime role may append audit evidence. Read audits through a separate restricted operator connection. The deployed session lifetime, audit retention and recovery ownership require production acceptance.
 
+## Field settings and suppliers
+
+Apply migration 00003 before starting the current API. It creates the singleton store language policy, seeds all 170 switches from the verified workbook mapping, and creates the supplier directory. English is the default and all three languages and all field switches start enabled. The field seed inserts missing keys and preserves existing choices. Use a later migration when adding or revising registry entries.
+
+The [administration contract](contracts/administration.openapi.json) defines protected field and language reads and updates, the supplier directory and the active-only `GET /api/v1/suppliers/lookup` endpoint. Settings changes require the last revision and commit with an audit entry. A stale revision returns HTTP 409. Supplier edits use the record's revision, and an empty string clears a visible optional value. Optional phone values are text. Search strips formatting for the phone match and retains leading zeros. A matching company and contact returns a warning that the administrator can explicitly confirm.
+
+Deactivate a supplier to remove it from new purchase choices while keeping its directory record. The catalogue service provides a row-locked eligibility check for the future receipt transaction. Use the stored supplier UUID for historical references.
+
 ## Verification
 
 From `be`, prepare PostgreSQL and set the test database URL in the current PowerShell session before running the backend checks.
 
 ```powershell
 .\start-backend.ps1 -MigrateOnly
-gofmt -l cmd internal migrations
+gofmt -l cmd internal migrations docs/superpos/reference.go
 go mod tidy -diff
 go mod verify
 go vet ./...
@@ -54,7 +62,7 @@ go test -v -count=1 -tags=integration ./...
 go build -o bin/superpos.exe ./cmd/superpos
 ```
 
-The integration tests create disposable schemas in `superpos_test`. They exercise clean install, repeat, rollback, the M01-to-M02 upgrade and the identity API using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
+The integration tests create disposable schemas in `superpos_test`. They exercise clean install, repeat, rollback, the M02-to-M03 upgrade, identity and the administration API using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
 
 ## Integration with the frontend
 

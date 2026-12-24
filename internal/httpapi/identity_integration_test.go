@@ -62,8 +62,8 @@ func testIdentity(t *testing.T) identityFixture {
 	owner := stdlib.OpenDB(*config)
 	t.Cleanup(func() { owner.Close() })
 	applied, err := database.Migrate(ctx, owner, migrations.Files)
-	if err != nil || len(applied) != 2 {
-		t.Fatalf("fresh M02 migration: applied %d versions, error %v", len(applied), err)
+	if err != nil || len(applied) != 3 {
+		t.Fatalf("fresh migration: applied %d versions, error %v", len(applied), err)
 	}
 
 	runtime := stdlib.OpenDB(*config, stdlib.OptionAfterConnect(func(ctx context.Context, c *pgx.Conn) error {

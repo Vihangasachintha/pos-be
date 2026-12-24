@@ -3,6 +3,7 @@ package httpapi
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"io"
@@ -11,11 +12,14 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
 
+	"herathsuperpos/backend/internal/catalogue"
+	"herathsuperpos/backend/internal/database"
 	"herathsuperpos/backend/internal/identity"
 )
 
@@ -41,13 +45,14 @@ func ValidateOrigin(origin string, allowLocalHTTP bool) error {
 	return errors.New("SUPERPOS_APP_ORIGIN requires HTTPS, except for explicitly enabled loopback development")
 }
 
-func NewWithIdentity(db databaseProbe, service *identity.Service, origin string) http.Handler {
+func NewWithIdentity(db *sql.DB, service *identity.Service, origin string) http.Handler {
 	mux := newMux(db)
 	api := identityRoutes{service: service, origin: origin, secure: strings.HasPrefix(origin, "https://")}
 	mux.HandleFunc("POST /api/v1/sessions", api.route(api.signIn))
 	mux.HandleFunc("DELETE /api/v1/sessions/current", api.route(api.signOut))
 	mux.HandleFunc("GET /api/v1/me", api.route(api.getProfile))
 	mux.HandleFunc("PATCH /api/v1/me", api.route(api.updateProfile))
+	registerAdministration(mux, db, api)
 	return mux
 }
 
@@ -171,20 +176,40 @@ func (api identityRoutes) updateProfile(w http.ResponseWriter, r *http.Request, 
 var errRequest = errors.New("invalid JSON request")
 
 func readObject(w http.ResponseWriter, r *http.Request, allowed ...string) (map[string]*string, error) {
+	data, err := readJSON(w, r, 8192, allowed...)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]*string, len(data))
+	for key := range data {
+		var value string
+		if !required(data, key, &value) {
+			return nil, errRequest
+		}
+		out[key] = &value
+	}
+	return out, nil
+}
+
+func readJSON(w http.ResponseWriter, r *http.Request, limit int64, allowed ...string) (map[string]json.RawMessage, error) {
 	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || mediaType != "application/json" {
 		return nil, errRequest
 	}
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8192))
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
 	if err != nil || !utf8.Valid(body) {
 		return nil, errRequest
 	}
-	decoder := json.NewDecoder(bytes.NewReader(body))
+	return parseObject(bytes.NewReader(body), allowed...)
+}
+
+func parseObject(body io.Reader, allowed ...string) (map[string]json.RawMessage, error) {
+	decoder := json.NewDecoder(body)
 	first, err := decoder.Token()
 	if err != nil || first != json.Delim('{') {
 		return nil, errRequest
 	}
-	fields := make(map[string]*string)
+	fields := make(map[string]json.RawMessage)
 	for decoder.More() {
 		key, err := decoder.Token()
 		if err != nil {
@@ -194,15 +219,8 @@ func readObject(w http.ResponseWriter, r *http.Request, allowed ...string) (map[
 		if !ok || fields[name] != nil {
 			return nil, errRequest
 		}
-		var recognized bool
-		for _, field := range allowed {
-			if field == name {
-				recognized = true
-				break
-			}
-		}
-		var value *string
-		if !recognized || decoder.Decode(&value) != nil || value == nil {
+		var value json.RawMessage
+		if !slices.Contains(allowed, name) || decoder.Decode(&value) != nil {
 			return nil, errRequest
 		}
 		fields[name] = value
@@ -226,6 +244,8 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 	status := http.StatusServiceUnavailable
 	body := errorBody{Code: "unavailable", RequestID: id}
 	var field identity.FieldError
+	var invalid database.InvalidField
+	var hidden database.HiddenField
 	switch {
 	case errors.Is(err, errRequest):
 		status, body.Code = http.StatusBadRequest, "invalid_request"
@@ -240,9 +260,19 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 		w.Header().Set("Retry-After", strconv.Itoa(int(identity.RateWindow.Seconds())))
 	case errors.As(err, &field):
 		status, body.Code, body.Field = http.StatusUnprocessableEntity, "invalid_field", string(field)
+	case errors.As(err, &invalid):
+		status, body.Code, body.Field = http.StatusUnprocessableEntity, "invalid_field", string(invalid)
+	case errors.As(err, &hidden):
+		status, body.Code, body.Field = http.StatusUnprocessableEntity, "field_hidden", string(hidden)
+	case errors.Is(err, database.ErrStale):
+		status, body.Code = http.StatusConflict, "stale_revision"
+	case errors.Is(err, catalogue.ErrDuplicate):
+		status, body.Code = http.StatusConflict, "possible_duplicate"
+	case errors.Is(err, database.ErrNotFound):
+		status, body.Code = http.StatusNotFound, "not_found"
 	default:
 		if !errors.Is(err, context.Canceled) {
-			slog.Warn("identity operation unavailable", "request_id", id)
+			slog.Warn("API operation unavailable", "request_id", id)
 		}
 	}
 	writeJSON(w, status, body)

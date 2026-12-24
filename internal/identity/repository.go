@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"time"
+
+	"herathsuperpos/backend/internal/database"
 )
 
 type executor interface {
@@ -85,10 +87,5 @@ func revokeAll(ctx context.Context, db executor, adminID string) error {
 }
 
 func recordAudit(ctx context.Context, db executor, requestID, action string, actorID, entityID *string, fields ...string) error {
-	_, err := db.ExecContext(ctx, `
-		INSERT INTO audit_events (request_key, action, actor_id, entity_type, entity_id, changes)
-		VALUES ($1, $2, $3, 'admin_account', $4,
-			CASE WHEN cardinality($5::text[]) > 0 THEN jsonb_build_object('fields', $5::text[])
-				ELSE '{}'::jsonb END)`, requestID, action, actorID, entityID, fields)
-	return err
+	return database.Audit(ctx, db, requestID, action, actorID, "admin_account", entityID, fields...)
 }
