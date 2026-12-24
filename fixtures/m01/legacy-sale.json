@@ -1,0 +1,19 @@
+{
+  "request": {
+    "payment_method": "cash",
+    "discount_amount": "70.00",
+    "items": [{ "product_id": 1, "quantity": 2 }]
+  },
+  "expected": {
+    "status": 201,
+    "invoice_number": "INV-0001",
+    "subtotal": "700.00",
+    "discount_amount": "70.00",
+    "total_amount": "630.00",
+    "product_id": 1,
+    "barcode": "0000000000101",
+    "stock_before": 10,
+    "stock_after": 8,
+    "movement_quantity": -2
+  }
+}

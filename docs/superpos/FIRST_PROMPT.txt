@@ -1,0 +1,12 @@
+Start development of Herath SuperPOS v1 in this repository. Execute M01 only, including working setup, contract examples, tests and evidence. Do not stop after writing a plan or start M02.
+
+First read be/PROJECT_GUIDE.md, fe/AGENTS.md and be/AGENTS.md from the workspace folder. Read be/docs/superpos/Herath_SuperPOS_Phases.md and its neighboring PROGRESS.md. Locate the Development Plan v1.0, Fields workbook, Complete ERD, Quick Guide and V32 specification in be/docs/superpos/source. Use the local plan-text.txt and tracked fields-reference.json for search. Cross-check the source documents for exact requirements. Apply V32 to presentation only. If a source is missing, name it and continue independent work.
+
+Inspect the working tree, existing clients and sale API, routes, schema, migrations, tests, versions, lockfiles and CI before editing. Preserve my changes and working integrations. Briefly state what exists, your M01 tasks, affected paths and pass conditions, then implement them.
+
+1. Inventory P01–P16 and map existing IDs, fields, APIs and data to the target. Trace a sanitized legacy transaction on an isolated copy if available. Never invent legacy behavior. If this is empty, bootstrap only the minimal runnable Angular, Go and PostgreSQL foundation with a health check and test harness. Record missing legacy evidence or a confirmed greenfield decision.
+2. Make local startup and CI reproducible. Add safe example configuration, pinned dependencies, an isolated database, migration checks and documented commands. Prove the available build, health and test paths. No live data, live posting, deployment or destructive migration.
+3. Draft versioned OpenAPI examples and compatibility tests for P11. Keep the old contract intact. Check the workbook and ERD mapping. Add machine-checkable synthetic fixtures for the LKR 930 sale, 315 return, 615 retained and the 15-unit inventory worth 1,300. Separate expected values from observed results.
+4. Record dated decisions and unresolved owner questions from M01. Keep proposed production policies and schema additions pending until approved. Run the applicable checks, fix failures within scope and update docs/superpos/PROGRESS.md with evidence.
+
+Return changed paths, exact startup and verification commands, results, unresolved risks, specific decisions needed and M01 gate status. Give the next safe task. If approval or evidence is missing, mark the gate blocked and finish all independent M01 work. Stop before M02.

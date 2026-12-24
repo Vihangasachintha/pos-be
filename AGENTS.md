@@ -1,6 +1,6 @@
 # Herath SuperPOS • Backend
 
-Read the repository `AGENTS.md` first. Apply this guide to the Go API, scheduler, PostgreSQL migrations, queries, integration tests and operational tooling. Read `frontend/AGENTS.md` before changing a contract consumed by the web application.
+Read [PROJECT_GUIDE.md](PROJECT_GUIDE.md) first. Apply this guide to the Go API, scheduler, PostgreSQL migrations, queries, integration tests and operational tooling. Read `../fe/AGENTS.md` before changing a contract consumed by the web application.
 
 ## Service boundaries
 
@@ -99,4 +99,4 @@ Apply to receiving, adjustments, sales, collections and refunds. For external se
 
 ## Backend commit messages
 
-Follow the root guide's commit-message rules after phase approval. Review the backend Git status and staged changes. When approved files are unstaged, include `git -C .\be add -- <paths>` before `git -C .\be commit -m "<type>(<phase>): <backend summary>" -m "<body>"`. In the body, describe the approved Go, schema, migration or integration work and the checks that verified it.
+Follow the project guide's commit-message rules after phase approval. Review the backend Git status and staged changes. When approved files are unstaged, include `git -C .\be add -- <paths>` before `git -C .\be commit -m "<type>(<phase>): <backend summary>" -m "<body>"`. In the body, describe the approved Go, schema, migration or integration work and the checks that verified it.

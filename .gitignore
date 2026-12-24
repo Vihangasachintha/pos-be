@@ -1,2 +1,5 @@
 /bin/
 *.test
+/.env
+/docs/superpos/source/
+/docs/superpos/plan-text.txt

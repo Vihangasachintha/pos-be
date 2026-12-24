@@ -1,0 +1,5038 @@
+{
+  "workbook": "Herath_SuperPOS_Fields.xlsx",
+  "sha256": "5fa56819dd6663ca2ca72f1a3570354ac64c57e6066aed8f172ec2697b261875",
+  "Stored fields": [
+    {
+      "row": 6,
+      "module": "Products",
+      "table": "products",
+      "label": "Product ID",
+      "column": "product_id"
+    },
+    {
+      "row": 7,
+      "module": "Products",
+      "table": "products",
+      "label": "SKU",
+      "column": "sku"
+    },
+    {
+      "row": 8,
+      "module": "Products",
+      "table": "products",
+      "label": "Barcode",
+      "column": "barcode"
+    },
+    {
+      "row": 9,
+      "module": "Products",
+      "table": "products",
+      "label": "Product Name English",
+      "column": "product_name_english"
+    },
+    {
+      "row": 10,
+      "module": "Products",
+      "table": "products",
+      "label": "Product Name Sinhala",
+      "column": "product_name_sinhala"
+    },
+    {
+      "row": 11,
+      "module": "Products",
+      "table": "products",
+      "label": "Product Name Tamil",
+      "column": "product_name_tamil"
+    },
+    {
+      "row": 12,
+      "module": "Products",
+      "table": "products",
+      "label": "Category ID",
+      "column": "category_id"
+    },
+    {
+      "row": 13,
+      "module": "Products",
+      "table": "products",
+      "label": "Brand ID",
+      "column": "brand_id"
+    },
+    {
+      "row": 14,
+      "module": "Products",
+      "table": "products",
+      "label": "Supplier ID",
+      "column": "supplier_id"
+    },
+    {
+      "row": 15,
+      "module": "Products",
+      "table": "products",
+      "label": "Unit of Measure",
+      "column": "unit_of_measure"
+    },
+    {
+      "row": 16,
+      "module": "Products",
+      "table": "products",
+      "label": "Unit Selling Price",
+      "column": "unit_selling_price"
+    },
+    {
+      "row": 17,
+      "module": "Products",
+      "table": "products",
+      "label": "Offer Rate",
+      "column": "offer_rate"
+    },
+    {
+      "row": 18,
+      "module": "Products",
+      "table": "products",
+      "label": "Minimum Stock Quantity",
+      "column": "minimum_stock_quantity"
+    },
+    {
+      "row": 19,
+      "module": "Products",
+      "table": "products",
+      "label": "Description English",
+      "column": "description_english"
+    },
+    {
+      "row": 20,
+      "module": "Products",
+      "table": "products",
+      "label": "Description Sinhala",
+      "column": "description_sinhala"
+    },
+    {
+      "row": 21,
+      "module": "Products",
+      "table": "products",
+      "label": "Description Tamil",
+      "column": "description_tamil"
+    },
+    {
+      "row": 22,
+      "module": "Products",
+      "table": "products",
+      "label": "Image URL",
+      "column": "image_url"
+    },
+    {
+      "row": 23,
+      "module": "Products",
+      "table": "products",
+      "label": "Product Status",
+      "column": "product_status"
+    },
+    {
+      "row": 24,
+      "module": "Products",
+      "table": "products",
+      "label": "Updated At",
+      "column": "updated_at"
+    },
+    {
+      "row": 25,
+      "module": "Products",
+      "table": "categories",
+      "label": "Category ID",
+      "column": "category_id"
+    },
+    {
+      "row": 26,
+      "module": "Products",
+      "table": "categories",
+      "label": "Category Name English",
+      "column": "category_name_english"
+    },
+    {
+      "row": 27,
+      "module": "Products",
+      "table": "categories",
+      "label": "Category Name Sinhala",
+      "column": "category_name_sinhala"
+    },
+    {
+      "row": 28,
+      "module": "Products",
+      "table": "categories",
+      "label": "Category Name Tamil",
+      "column": "category_name_tamil"
+    },
+    {
+      "row": 29,
+      "module": "Products",
+      "table": "brands",
+      "label": "Brand ID",
+      "column": "brand_id"
+    },
+    {
+      "row": 30,
+      "module": "Products",
+      "table": "brands",
+      "label": "Brand Name",
+      "column": "brand_name"
+    },
+    {
+      "row": 31,
+      "module": "Sales",
+      "table": "customers",
+      "label": "Customer ID",
+      "column": "customer_id"
+    },
+    {
+      "row": 32,
+      "module": "Sales",
+      "table": "customers",
+      "label": "Customer Name",
+      "column": "customer_name"
+    },
+    {
+      "row": 33,
+      "module": "Sales",
+      "table": "customers",
+      "label": "Mobile Number",
+      "column": "mobile_number"
+    },
+    {
+      "row": 34,
+      "module": "Sales",
+      "table": "customers",
+      "label": "Membership Number",
+      "column": "membership_number"
+    },
+    {
+      "row": 35,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Transaction ID",
+      "column": "transaction_id"
+    },
+    {
+      "row": 36,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Invoice Number",
+      "column": "invoice_number"
+    },
+    {
+      "row": 37,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Transaction Date and Time",
+      "column": "transaction_date_and_time"
+    },
+    {
+      "row": 38,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Customer ID",
+      "column": "customer_id"
+    },
+    {
+      "row": 39,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Sale Status",
+      "column": "sale_status"
+    },
+    {
+      "row": 40,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Payment Status",
+      "column": "payment_status"
+    },
+    {
+      "row": 41,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Subtotal",
+      "column": "subtotal"
+    },
+    {
+      "row": 42,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Item Discount Total",
+      "column": "item_discount_total"
+    },
+    {
+      "row": 43,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Invoice Discount",
+      "column": "invoice_discount"
+    },
+    {
+      "row": 44,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Loyalty Discount",
+      "column": "loyalty_discount"
+    },
+    {
+      "row": 45,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Total Discount",
+      "column": "total_discount"
+    },
+    {
+      "row": 46,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Taxable Amount",
+      "column": "taxable_amount"
+    },
+    {
+      "row": 47,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Tax Amount",
+      "column": "tax_amount"
+    },
+    {
+      "row": 48,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Additional Charges",
+      "column": "additional_charges"
+    },
+    {
+      "row": 49,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Grand Total",
+      "column": "grand_total"
+    },
+    {
+      "row": 50,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Loyalty Points Earned",
+      "column": "loyalty_points_earned"
+    },
+    {
+      "row": 51,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Loyalty Points Redeemed",
+      "column": "loyalty_points_redeemed"
+    },
+    {
+      "row": 52,
+      "module": "Sales",
+      "table": "sales",
+      "label": "Notes",
+      "column": "notes"
+    },
+    {
+      "row": 53,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Sale Item ID",
+      "column": "sale_item_id"
+    },
+    {
+      "row": 54,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Transaction ID",
+      "column": "transaction_id"
+    },
+    {
+      "row": 55,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Product ID",
+      "column": "product_id"
+    },
+    {
+      "row": 56,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Batch ID",
+      "column": "batch_id"
+    },
+    {
+      "row": 57,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "SKU",
+      "column": "sku"
+    },
+    {
+      "row": 58,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Barcode",
+      "column": "barcode"
+    },
+    {
+      "row": 59,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Product Name",
+      "column": "product_name"
+    },
+    {
+      "row": 60,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Unit of Measure",
+      "column": "unit_of_measure"
+    },
+    {
+      "row": 61,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Quantity",
+      "column": "quantity"
+    },
+    {
+      "row": 62,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Unit Selling Price",
+      "column": "unit_selling_price"
+    },
+    {
+      "row": 63,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Unit Billing Price",
+      "column": "unit_billing_price"
+    },
+    {
+      "row": 64,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Unit Cost at Sale",
+      "column": "unit_cost_at_sale"
+    },
+    {
+      "row": 65,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Discount Amount",
+      "column": "discount_amount"
+    },
+    {
+      "row": 66,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Tax Amount",
+      "column": "tax_amount"
+    },
+    {
+      "row": 67,
+      "module": "Sales",
+      "table": "sale_items",
+      "label": "Line Total",
+      "column": "line_total"
+    },
+    {
+      "row": 68,
+      "module": "Sales",
+      "table": "sale_payments",
+      "label": "Payment ID",
+      "column": "payment_id"
+    },
+    {
+      "row": 69,
+      "module": "Sales",
+      "table": "sale_payments",
+      "label": "Transaction ID",
+      "column": "transaction_id"
+    },
+    {
+      "row": 70,
+      "module": "Sales",
+      "table": "sale_payments",
+      "label": "Payment Date and Time",
+      "column": "payment_date_and_time"
+    },
+    {
+      "row": 71,
+      "module": "Sales",
+      "table": "sale_payments",
+      "label": "Payment Method",
+      "column": "payment_method"
+    },
+    {
+      "row": 72,
+      "module": "Sales",
+      "table": "sale_payments",
+      "label": "Payment Reference",
+      "column": "payment_reference"
+    },
+    {
+      "row": 73,
+      "module": "Sales",
+      "table": "sale_payments",
+      "label": "Payment Amount",
+      "column": "payment_amount"
+    },
+    {
+      "row": 74,
+      "module": "Sales",
+      "table": "sale_payments",
+      "label": "Payment Status",
+      "column": "payment_status"
+    },
+    {
+      "row": 75,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Refund ID",
+      "column": "refund_id"
+    },
+    {
+      "row": 76,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Transaction ID",
+      "column": "transaction_id"
+    },
+    {
+      "row": 77,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Payment ID",
+      "column": "payment_id"
+    },
+    {
+      "row": 78,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Refund Date and Time",
+      "column": "refund_date_and_time"
+    },
+    {
+      "row": 79,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Refund Amount",
+      "column": "refund_amount"
+    },
+    {
+      "row": 80,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Refund Method",
+      "column": "refund_method"
+    },
+    {
+      "row": 81,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Refund Reference",
+      "column": "refund_reference"
+    },
+    {
+      "row": 82,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Refund Status",
+      "column": "refund_status"
+    },
+    {
+      "row": 83,
+      "module": "Sales",
+      "table": "refunds",
+      "label": "Refund Reason",
+      "column": "refund_reason"
+    },
+    {
+      "row": 84,
+      "module": "Sales",
+      "table": "refund_items",
+      "label": "Refund Item ID",
+      "column": "refund_item_id"
+    },
+    {
+      "row": 85,
+      "module": "Sales",
+      "table": "refund_items",
+      "label": "Refund ID",
+      "column": "refund_id"
+    },
+    {
+      "row": 86,
+      "module": "Sales",
+      "table": "refund_items",
+      "label": "Sale Item ID",
+      "column": "sale_item_id"
+    },
+    {
+      "row": 87,
+      "module": "Sales",
+      "table": "refund_items",
+      "label": "Returned Quantity",
+      "column": "returned_quantity"
+    },
+    {
+      "row": 88,
+      "module": "Sales",
+      "table": "refund_items",
+      "label": "Refunded Line Amount",
+      "column": "refunded_line_amount"
+    },
+    {
+      "row": 89,
+      "module": "Sales",
+      "table": "refund_items",
+      "label": "Refunded Tax Amount",
+      "column": "refunded_tax_amount"
+    },
+    {
+      "row": 90,
+      "module": "Sales",
+      "table": "refund_items",
+      "label": "Restocked Quantity",
+      "column": "restocked_quantity"
+    },
+    {
+      "row": 91,
+      "module": "Inventory",
+      "table": "stock_locations",
+      "label": "Storage Location ID",
+      "column": "storage_location_id"
+    },
+    {
+      "row": 92,
+      "module": "Inventory",
+      "table": "stock_locations",
+      "label": "Storage Location Name",
+      "column": "storage_location_name"
+    },
+    {
+      "row": 93,
+      "module": "Inventory",
+      "table": "stock_locations",
+      "label": "Location Status",
+      "column": "location_status"
+    },
+    {
+      "row": 94,
+      "module": "Inventory",
+      "table": "stock_receipts",
+      "label": "Stock Receipt ID",
+      "column": "stock_receipt_id"
+    },
+    {
+      "row": 95,
+      "module": "Inventory",
+      "table": "stock_receipts",
+      "label": "Supplier ID",
+      "column": "supplier_id"
+    },
+    {
+      "row": 96,
+      "module": "Inventory",
+      "table": "stock_receipts",
+      "label": "Supplier Invoice Number",
+      "column": "supplier_invoice_number"
+    },
+    {
+      "row": 97,
+      "module": "Inventory",
+      "table": "stock_receipts",
+      "label": "Supplier Billing Date",
+      "column": "supplier_billing_date"
+    },
+    {
+      "row": 98,
+      "module": "Inventory",
+      "table": "stock_receipts",
+      "label": "Received At",
+      "column": "received_at"
+    },
+    {
+      "row": 99,
+      "module": "Inventory",
+      "table": "stock_batches",
+      "label": "Batch ID",
+      "column": "batch_id"
+    },
+    {
+      "row": 100,
+      "module": "Inventory",
+      "table": "stock_batches",
+      "label": "Stock Receipt ID",
+      "column": "stock_receipt_id"
+    },
+    {
+      "row": 101,
+      "module": "Inventory",
+      "table": "stock_batches",
+      "label": "Product ID",
+      "column": "product_id"
+    },
+    {
+      "row": 102,
+      "module": "Inventory",
+      "table": "stock_batches",
+      "label": "Batch Number",
+      "column": "batch_number"
+    },
+    {
+      "row": 103,
+      "module": "Inventory",
+      "table": "stock_batches",
+      "label": "Expiry Date",
+      "column": "expiry_date"
+    },
+    {
+      "row": 104,
+      "module": "Inventory",
+      "table": "stock_batches",
+      "label": "Received Quantity",
+      "column": "received_quantity"
+    },
+    {
+      "row": 105,
+      "module": "Inventory",
+      "table": "stock_batches",
+      "label": "Unit Purchase Cost",
+      "column": "unit_purchase_cost"
+    },
+    {
+      "row": 106,
+      "module": "Inventory",
+      "table": "stock_balances",
+      "label": "Stock Balance ID",
+      "column": "stock_balance_id"
+    },
+    {
+      "row": 107,
+      "module": "Inventory",
+      "table": "stock_balances",
+      "label": "Product ID",
+      "column": "product_id"
+    },
+    {
+      "row": 108,
+      "module": "Inventory",
+      "table": "stock_balances",
+      "label": "Batch ID",
+      "column": "batch_id"
+    },
+    {
+      "row": 109,
+      "module": "Inventory",
+      "table": "stock_balances",
+      "label": "Storage Location ID",
+      "column": "storage_location_id"
+    },
+    {
+      "row": 110,
+      "module": "Inventory",
+      "table": "stock_balances",
+      "label": "Stock Condition",
+      "column": "stock_condition"
+    },
+    {
+      "row": 111,
+      "module": "Inventory",
+      "table": "stock_balances",
+      "label": "On Hand Quantity",
+      "column": "on_hand_quantity"
+    },
+    {
+      "row": 112,
+      "module": "Inventory",
+      "table": "stock_balances",
+      "label": "Updated At",
+      "column": "updated_at"
+    },
+    {
+      "row": 113,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Movement ID",
+      "column": "movement_id"
+    },
+    {
+      "row": 114,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Movement Date and Time",
+      "column": "movement_date_and_time"
+    },
+    {
+      "row": 115,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Movement Type",
+      "column": "movement_type"
+    },
+    {
+      "row": 116,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Product ID",
+      "column": "product_id"
+    },
+    {
+      "row": 117,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Batch ID",
+      "column": "batch_id"
+    },
+    {
+      "row": 118,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Storage Location ID",
+      "column": "storage_location_id"
+    },
+    {
+      "row": 119,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Stock Condition",
+      "column": "stock_condition"
+    },
+    {
+      "row": 120,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Quantity Before",
+      "column": "quantity_before"
+    },
+    {
+      "row": 121,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Quantity Change",
+      "column": "quantity_change"
+    },
+    {
+      "row": 122,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Quantity After",
+      "column": "quantity_after"
+    },
+    {
+      "row": 123,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Unit Cost",
+      "column": "unit_cost"
+    },
+    {
+      "row": 124,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Reference Number",
+      "column": "reference_number"
+    },
+    {
+      "row": 125,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Reason",
+      "column": "reason"
+    },
+    {
+      "row": 126,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Notes",
+      "column": "notes"
+    },
+    {
+      "row": 127,
+      "module": "Inventory",
+      "table": "stock_movements",
+      "label": "Admin ID",
+      "column": "admin_id"
+    },
+    {
+      "row": 128,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Supplier ID",
+      "column": "supplier_id"
+    },
+    {
+      "row": 129,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Supplier Name",
+      "column": "supplier_name"
+    },
+    {
+      "row": 130,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Company Name",
+      "column": "company_name"
+    },
+    {
+      "row": 131,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Contact Person",
+      "column": "contact_person"
+    },
+    {
+      "row": 132,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Phone Number",
+      "column": "phone_number"
+    },
+    {
+      "row": 133,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Alternative Phone Number",
+      "column": "alternative_phone_number"
+    },
+    {
+      "row": 134,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Email Address",
+      "column": "email_address"
+    },
+    {
+      "row": 135,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Street Address",
+      "column": "street_address"
+    },
+    {
+      "row": 136,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "City",
+      "column": "city"
+    },
+    {
+      "row": 137,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Supplier Status",
+      "column": "supplier_status"
+    },
+    {
+      "row": 138,
+      "module": "Suppliers",
+      "table": "suppliers",
+      "label": "Notes",
+      "column": "notes"
+    },
+    {
+      "row": 139,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Expense ID",
+      "column": "expense_id"
+    },
+    {
+      "row": 140,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Expense Date",
+      "column": "expense_date"
+    },
+    {
+      "row": 141,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Expense Description",
+      "column": "expense_description"
+    },
+    {
+      "row": 142,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Expense Amount",
+      "column": "expense_amount"
+    },
+    {
+      "row": 143,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Due Date",
+      "column": "due_date"
+    },
+    {
+      "row": 144,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Payment Status",
+      "column": "payment_status"
+    },
+    {
+      "row": 145,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Paid At",
+      "column": "paid_at"
+    },
+    {
+      "row": 146,
+      "module": "Expenses",
+      "table": "expenses",
+      "label": "Notes",
+      "column": "notes"
+    },
+    {
+      "row": 147,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Admin ID",
+      "column": "admin_id"
+    },
+    {
+      "row": 148,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Full Name",
+      "column": "full_name"
+    },
+    {
+      "row": 149,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Username",
+      "column": "username"
+    },
+    {
+      "row": 150,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Email Address",
+      "column": "email_address"
+    },
+    {
+      "row": 151,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Phone Number",
+      "column": "phone_number"
+    },
+    {
+      "row": 152,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Password Hash",
+      "column": "password_hash"
+    },
+    {
+      "row": 153,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Preferred Language",
+      "column": "preferred_language"
+    },
+    {
+      "row": 154,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Account Status",
+      "column": "account_status"
+    },
+    {
+      "row": 155,
+      "module": "Account",
+      "table": "admin_accounts",
+      "label": "Last Login At",
+      "column": "last_login_at"
+    },
+    {
+      "row": 156,
+      "module": "Account",
+      "table": "admin_sessions",
+      "label": "Session ID",
+      "column": "session_id"
+    },
+    {
+      "row": 157,
+      "module": "Account",
+      "table": "admin_sessions",
+      "label": "Admin ID",
+      "column": "admin_id"
+    },
+    {
+      "row": 158,
+      "module": "Account",
+      "table": "admin_sessions",
+      "label": "Session Token Hash",
+      "column": "session_token_hash"
+    },
+    {
+      "row": 159,
+      "module": "Account",
+      "table": "admin_sessions",
+      "label": "Signed In At",
+      "column": "signed_in_at"
+    },
+    {
+      "row": 160,
+      "module": "Account",
+      "table": "admin_sessions",
+      "label": "Session Expires At",
+      "column": "session_expires_at"
+    },
+    {
+      "row": 161,
+      "module": "Account",
+      "table": "admin_sessions",
+      "label": "Signed Out At",
+      "column": "signed_out_at"
+    },
+    {
+      "row": 162,
+      "module": "Account",
+      "table": "admin_sessions",
+      "label": "Revoked At",
+      "column": "revoked_at"
+    },
+    {
+      "row": 163,
+      "module": "Administration",
+      "table": "language_settings",
+      "label": "Default Language",
+      "column": "default_language"
+    },
+    {
+      "row": 164,
+      "module": "Administration",
+      "table": "language_settings",
+      "label": "English Enabled",
+      "column": "english_enabled"
+    },
+    {
+      "row": 165,
+      "module": "Administration",
+      "table": "language_settings",
+      "label": "Sinhala Enabled",
+      "column": "sinhala_enabled"
+    },
+    {
+      "row": 166,
+      "module": "Administration",
+      "table": "language_settings",
+      "label": "Tamil Enabled",
+      "column": "tamil_enabled"
+    },
+    {
+      "row": 167,
+      "module": "Administration",
+      "table": "field_settings",
+      "label": "Field Key",
+      "column": "field_key"
+    },
+    {
+      "row": 168,
+      "module": "Administration",
+      "table": "field_settings",
+      "label": "Field Name English",
+      "column": "field_name_english"
+    },
+    {
+      "row": 169,
+      "module": "Administration",
+      "table": "field_settings",
+      "label": "Field Name Sinhala",
+      "column": "field_name_sinhala"
+    },
+    {
+      "row": 170,
+      "module": "Administration",
+      "table": "field_settings",
+      "label": "Field Name Tamil",
+      "column": "field_name_tamil"
+    },
+    {
+      "row": 171,
+      "module": "Administration",
+      "table": "field_settings",
+      "label": "Enabled",
+      "column": "enabled"
+    },
+    {
+      "row": 172,
+      "module": "Administration",
+      "table": "field_settings",
+      "label": "Updated By",
+      "column": "updated_by"
+    },
+    {
+      "row": 173,
+      "module": "Administration",
+      "table": "field_settings",
+      "label": "Updated At",
+      "column": "updated_at"
+    },
+    {
+      "row": 174,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Admin ID",
+      "column": "admin_id"
+    },
+    {
+      "row": 175,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Low Stock Alerts Enabled",
+      "column": "low_stock_alerts_enabled"
+    },
+    {
+      "row": 176,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Near Expiry Alerts Enabled",
+      "column": "near_expiry_alerts_enabled"
+    },
+    {
+      "row": 177,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Expiry Date Alerts Enabled",
+      "column": "expiry_date_alerts_enabled"
+    },
+    {
+      "row": 178,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Expiry Warning Days",
+      "column": "expiry_warning_days"
+    },
+    {
+      "row": 179,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Expense Due Alerts Enabled",
+      "column": "expense_due_alerts_enabled"
+    },
+    {
+      "row": 180,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Expense Warning Days",
+      "column": "expense_warning_days"
+    },
+    {
+      "row": 181,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Notification Channel",
+      "column": "notification_channel"
+    },
+    {
+      "row": 182,
+      "module": "Notifications",
+      "table": "notification_settings",
+      "label": "Notification Language",
+      "column": "notification_language"
+    },
+    {
+      "row": 183,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Notification ID",
+      "column": "notification_id"
+    },
+    {
+      "row": 184,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Admin ID",
+      "column": "admin_id"
+    },
+    {
+      "row": 185,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Notification Type",
+      "column": "notification_type"
+    },
+    {
+      "row": 186,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Product ID",
+      "column": "product_id"
+    },
+    {
+      "row": 187,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Batch ID",
+      "column": "batch_id"
+    },
+    {
+      "row": 188,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Expense ID",
+      "column": "expense_id"
+    },
+    {
+      "row": 189,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Notification Channel",
+      "column": "notification_channel"
+    },
+    {
+      "row": 190,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Notification Language",
+      "column": "notification_language"
+    },
+    {
+      "row": 191,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Scheduled At",
+      "column": "scheduled_at"
+    },
+    {
+      "row": 192,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Delivery Status",
+      "column": "delivery_status"
+    },
+    {
+      "row": 193,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Sent At",
+      "column": "sent_at"
+    },
+    {
+      "row": 194,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Read At",
+      "column": "read_at"
+    },
+    {
+      "row": 195,
+      "module": "Notifications",
+      "table": "notifications",
+      "label": "Resolved At",
+      "column": "resolved_at"
+    }
+  ],
+  "Calculated fields": [
+    {
+      "row": 6,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Daily Revenue",
+      "key": "daily_revenue"
+    },
+    {
+      "row": 7,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Daily Transactions",
+      "key": "daily_transactions"
+    },
+    {
+      "row": 8,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Daily Expenses",
+      "key": "daily_expenses"
+    },
+    {
+      "row": 9,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Total Products",
+      "key": "total_products"
+    },
+    {
+      "row": 10,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Total Categories",
+      "key": "total_categories"
+    },
+    {
+      "row": 11,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Products Near Expiry",
+      "key": "products_near_expiry"
+    },
+    {
+      "row": 12,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Total Suppliers",
+      "key": "total_suppliers"
+    },
+    {
+      "row": 13,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Expenses Due Soon",
+      "key": "expenses_due_soon"
+    },
+    {
+      "row": 14,
+      "module": "Dashboard",
+      "section": "Summary cards",
+      "label": "Overdue Expenses",
+      "key": "overdue_expenses"
+    },
+    {
+      "row": 15,
+      "module": "Products",
+      "section": "Product details",
+      "label": "Unit Billing Price",
+      "key": "unit_billing_price"
+    },
+    {
+      "row": 16,
+      "module": "Products",
+      "section": "Product details",
+      "label": "Available Stock",
+      "key": "available_stock"
+    },
+    {
+      "row": 17,
+      "module": "Products",
+      "section": "Product details",
+      "label": "Nearest Expiry Date",
+      "key": "nearest_expiry_date"
+    },
+    {
+      "row": 18,
+      "module": "Products",
+      "section": "Product details",
+      "label": "Stock Status",
+      "key": "stock_status"
+    },
+    {
+      "row": 19,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Gross Sales",
+      "key": "gross_sales"
+    },
+    {
+      "row": 20,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Net Sales",
+      "key": "net_sales"
+    },
+    {
+      "row": 21,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Total Transactions",
+      "key": "total_transactions"
+    },
+    {
+      "row": 22,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Total Discounts",
+      "key": "total_discounts"
+    },
+    {
+      "row": 23,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Total Refunds",
+      "key": "total_refunds"
+    },
+    {
+      "row": 24,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Total Collected",
+      "key": "total_collected"
+    },
+    {
+      "row": 25,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Average Transaction Value",
+      "key": "average_transaction_value"
+    },
+    {
+      "row": 26,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Gross Profit",
+      "key": "gross_profit"
+    },
+    {
+      "row": 27,
+      "module": "Sales",
+      "section": "Summary cards",
+      "label": "Outstanding Payments",
+      "key": "outstanding_payments"
+    },
+    {
+      "row": 28,
+      "module": "Sales",
+      "section": "Invoice details",
+      "label": "Item Count",
+      "key": "item_count"
+    },
+    {
+      "row": 29,
+      "module": "Sales",
+      "section": "Invoice details",
+      "label": "Refund Status",
+      "key": "refund_status"
+    },
+    {
+      "row": 30,
+      "module": "Sales",
+      "section": "Invoice details",
+      "label": "Amount Paid",
+      "key": "amount_paid"
+    },
+    {
+      "row": 31,
+      "module": "Sales",
+      "section": "Invoice details",
+      "label": "Outstanding Amount",
+      "key": "outstanding_amount"
+    },
+    {
+      "row": 32,
+      "module": "Sales",
+      "section": "Invoice details",
+      "label": "Total Refunded",
+      "key": "total_refunded"
+    },
+    {
+      "row": 33,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Total Products",
+      "key": "total_products"
+    },
+    {
+      "row": 34,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Total Inventory Value",
+      "key": "total_inventory_value"
+    },
+    {
+      "row": 35,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Total Retail Value",
+      "key": "total_retail_value"
+    },
+    {
+      "row": 36,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "In Stock Products",
+      "key": "in_stock_products"
+    },
+    {
+      "row": 37,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Low Stock Products",
+      "key": "low_stock_products"
+    },
+    {
+      "row": 38,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Out of Stock Products",
+      "key": "out_of_stock_products"
+    },
+    {
+      "row": 39,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Near Expiry Batches",
+      "key": "near_expiry_batches"
+    },
+    {
+      "row": 40,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Expired Batches",
+      "key": "expired_batches"
+    },
+    {
+      "row": 41,
+      "module": "Inventory",
+      "section": "Summary cards",
+      "label": "Damaged Stock Value",
+      "key": "damaged_stock_value"
+    },
+    {
+      "row": 42,
+      "module": "Inventory",
+      "section": "Stock overview",
+      "label": "Total Quantity",
+      "key": "total_quantity"
+    },
+    {
+      "row": 43,
+      "module": "Inventory",
+      "section": "Stock overview",
+      "label": "Available Stock",
+      "key": "available_stock"
+    },
+    {
+      "row": 44,
+      "module": "Inventory",
+      "section": "Stock overview",
+      "label": "Stock Status",
+      "key": "stock_status"
+    },
+    {
+      "row": 45,
+      "module": "Inventory",
+      "section": "Stock overview",
+      "label": "Average Unit Cost",
+      "key": "average_unit_cost"
+    },
+    {
+      "row": 46,
+      "module": "Inventory",
+      "section": "Stock overview",
+      "label": "Nearest Expiry Date",
+      "key": "nearest_expiry_date"
+    },
+    {
+      "row": 47,
+      "module": "Inventory",
+      "section": "Stock overview",
+      "label": "Last Updated",
+      "key": "last_updated"
+    },
+    {
+      "row": 48,
+      "module": "Inventory",
+      "section": "Batch details",
+      "label": "Remaining Quantity",
+      "key": "remaining_quantity"
+    },
+    {
+      "row": 49,
+      "module": "Inventory",
+      "section": "Batch details",
+      "label": "Expiry Status",
+      "key": "expiry_status"
+    },
+    {
+      "row": 50,
+      "module": "Inventory",
+      "section": "Batch details",
+      "label": "Days Until Expiry",
+      "key": "days_until_expiry"
+    },
+    {
+      "row": 51,
+      "module": "Expenses",
+      "section": "Summary cards",
+      "label": "Total Expenses",
+      "key": "total_expenses"
+    },
+    {
+      "row": 52,
+      "module": "Expenses",
+      "section": "Summary cards",
+      "label": "Expense Entry Count",
+      "key": "expense_entry_count"
+    },
+    {
+      "row": 53,
+      "module": "Expenses",
+      "section": "Expense details",
+      "label": "Due Status",
+      "key": "due_status"
+    }
+  ],
+  "Admin controls": [
+    {
+      "row": 6,
+      "group": "Products",
+      "label": "Product ID",
+      "key": "product_id",
+      "enabled": "On"
+    },
+    {
+      "row": 7,
+      "group": "Products",
+      "label": "Product Name English",
+      "key": "product_name_english",
+      "enabled": "On"
+    },
+    {
+      "row": 8,
+      "group": "Products",
+      "label": "Product Name Sinhala",
+      "key": "product_name_sinhala",
+      "enabled": "On"
+    },
+    {
+      "row": 9,
+      "group": "Products",
+      "label": "Product Name Tamil",
+      "key": "product_name_tamil",
+      "enabled": "On"
+    },
+    {
+      "row": 10,
+      "group": "Products",
+      "label": "SKU",
+      "key": "sku",
+      "enabled": "On"
+    },
+    {
+      "row": 11,
+      "group": "Products",
+      "label": "Barcode",
+      "key": "barcode",
+      "enabled": "On"
+    },
+    {
+      "row": 12,
+      "group": "Products",
+      "label": "Unit of Measure",
+      "key": "unit_of_measure",
+      "enabled": "On"
+    },
+    {
+      "row": 13,
+      "group": "Products",
+      "label": "Unit Selling Price",
+      "key": "unit_selling_price",
+      "enabled": "On"
+    },
+    {
+      "row": 14,
+      "group": "Products",
+      "label": "Offer Rate",
+      "key": "offer_rate",
+      "enabled": "On"
+    },
+    {
+      "row": 15,
+      "group": "Products",
+      "label": "Unit Billing Price",
+      "key": "unit_billing_price",
+      "enabled": "On"
+    },
+    {
+      "row": 16,
+      "group": "Products",
+      "label": "Category",
+      "key": "category",
+      "enabled": "On"
+    },
+    {
+      "row": 17,
+      "group": "Products",
+      "label": "Brand",
+      "key": "brand",
+      "enabled": "On"
+    },
+    {
+      "row": 18,
+      "group": "Products",
+      "label": "Minimum Stock Quantity",
+      "key": "minimum_stock_quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 19,
+      "group": "Products",
+      "label": "Description English",
+      "key": "description_english",
+      "enabled": "On"
+    },
+    {
+      "row": 20,
+      "group": "Products",
+      "label": "Description Sinhala",
+      "key": "description_sinhala",
+      "enabled": "On"
+    },
+    {
+      "row": 21,
+      "group": "Products",
+      "label": "Description Tamil",
+      "key": "description_tamil",
+      "enabled": "On"
+    },
+    {
+      "row": 22,
+      "group": "Products",
+      "label": "Product Image",
+      "key": "product_image",
+      "enabled": "On"
+    },
+    {
+      "row": 23,
+      "group": "Products",
+      "label": "Preferred Supplier",
+      "key": "preferred_supplier",
+      "enabled": "On"
+    },
+    {
+      "row": 24,
+      "group": "Products",
+      "label": "Product Status",
+      "key": "product_status",
+      "enabled": "On"
+    },
+    {
+      "row": 25,
+      "group": "Products",
+      "label": "Supplier",
+      "key": "supplier",
+      "enabled": "On"
+    },
+    {
+      "row": 26,
+      "group": "Products",
+      "label": "Product Name",
+      "key": "product_name",
+      "enabled": "On"
+    },
+    {
+      "row": 27,
+      "group": "Products",
+      "label": "Available Stock",
+      "key": "available_stock",
+      "enabled": "On"
+    },
+    {
+      "row": 28,
+      "group": "Products",
+      "label": "Stock Status",
+      "key": "stock_status",
+      "enabled": "On"
+    },
+    {
+      "row": 29,
+      "group": "Products",
+      "label": "Category Name English",
+      "key": "category_name_english",
+      "enabled": "On"
+    },
+    {
+      "row": 30,
+      "group": "Products",
+      "label": "Category Name Sinhala",
+      "key": "category_name_sinhala",
+      "enabled": "On"
+    },
+    {
+      "row": 31,
+      "group": "Products",
+      "label": "Category Name Tamil",
+      "key": "category_name_tamil",
+      "enabled": "On"
+    },
+    {
+      "row": 32,
+      "group": "Products",
+      "label": "Brand Name",
+      "key": "brand_name",
+      "enabled": "On"
+    },
+    {
+      "row": 33,
+      "group": "Sales",
+      "label": "Transaction ID",
+      "key": "transaction_id",
+      "enabled": "On"
+    },
+    {
+      "row": 34,
+      "group": "Sales",
+      "label": "Invoice Number",
+      "key": "invoice_number",
+      "enabled": "On"
+    },
+    {
+      "row": 35,
+      "group": "Sales",
+      "label": "Transaction Date",
+      "key": "transaction_date",
+      "enabled": "On"
+    },
+    {
+      "row": 36,
+      "group": "Sales",
+      "label": "Transaction Time",
+      "key": "transaction_time",
+      "enabled": "On"
+    },
+    {
+      "row": 37,
+      "group": "Sales",
+      "label": "Sale Status",
+      "key": "sale_status",
+      "enabled": "On"
+    },
+    {
+      "row": 38,
+      "group": "Sales",
+      "label": "Sale Notes",
+      "key": "sale_notes",
+      "enabled": "On"
+    },
+    {
+      "row": 39,
+      "group": "Sales",
+      "label": "Customer ID",
+      "key": "customer_id",
+      "enabled": "On"
+    },
+    {
+      "row": 40,
+      "group": "Sales",
+      "label": "Customer Name",
+      "key": "customer_name",
+      "enabled": "On"
+    },
+    {
+      "row": 41,
+      "group": "Sales",
+      "label": "Customer Mobile Number",
+      "key": "customer_mobile_number",
+      "enabled": "On"
+    },
+    {
+      "row": 42,
+      "group": "Sales",
+      "label": "Membership Number",
+      "key": "membership_number",
+      "enabled": "On"
+    },
+    {
+      "row": 43,
+      "group": "Sales",
+      "label": "Loyalty Points Earned",
+      "key": "loyalty_points_earned",
+      "enabled": "On"
+    },
+    {
+      "row": 44,
+      "group": "Sales",
+      "label": "Loyalty Points Redeemed",
+      "key": "loyalty_points_redeemed",
+      "enabled": "On"
+    },
+    {
+      "row": 45,
+      "group": "Sales",
+      "label": "Quantity",
+      "key": "quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 46,
+      "group": "Sales",
+      "label": "Discount Amount",
+      "key": "discount_amount",
+      "enabled": "On"
+    },
+    {
+      "row": 47,
+      "group": "Sales",
+      "label": "Tax Amount",
+      "key": "tax_amount",
+      "enabled": "On"
+    },
+    {
+      "row": 48,
+      "group": "Sales",
+      "label": "Line Total",
+      "key": "line_total",
+      "enabled": "On"
+    },
+    {
+      "row": 49,
+      "group": "Sales",
+      "label": "Item Count",
+      "key": "item_count",
+      "enabled": "On"
+    },
+    {
+      "row": 50,
+      "group": "Sales",
+      "label": "Subtotal",
+      "key": "subtotal",
+      "enabled": "On"
+    },
+    {
+      "row": 51,
+      "group": "Sales",
+      "label": "Item Discount Total",
+      "key": "item_discount_total",
+      "enabled": "On"
+    },
+    {
+      "row": 52,
+      "group": "Sales",
+      "label": "Invoice Discount",
+      "key": "invoice_discount",
+      "enabled": "On"
+    },
+    {
+      "row": 53,
+      "group": "Sales",
+      "label": "Loyalty Discount",
+      "key": "loyalty_discount",
+      "enabled": "On"
+    },
+    {
+      "row": 54,
+      "group": "Sales",
+      "label": "Total Discount",
+      "key": "total_discount",
+      "enabled": "On"
+    },
+    {
+      "row": 55,
+      "group": "Sales",
+      "label": "Taxable Amount",
+      "key": "taxable_amount",
+      "enabled": "On"
+    },
+    {
+      "row": 56,
+      "group": "Sales",
+      "label": "Additional Charges",
+      "key": "additional_charges",
+      "enabled": "On"
+    },
+    {
+      "row": 57,
+      "group": "Sales",
+      "label": "Grand Total",
+      "key": "grand_total",
+      "enabled": "On"
+    },
+    {
+      "row": 58,
+      "group": "Sales",
+      "label": "Payment Date and Time",
+      "key": "payment_date_and_time",
+      "enabled": "On"
+    },
+    {
+      "row": 59,
+      "group": "Sales",
+      "label": "Payment Method",
+      "key": "payment_method",
+      "enabled": "On"
+    },
+    {
+      "row": 60,
+      "group": "Sales",
+      "label": "Payment Reference",
+      "key": "payment_reference",
+      "enabled": "On"
+    },
+    {
+      "row": 61,
+      "group": "Sales",
+      "label": "Payment Amount",
+      "key": "payment_amount",
+      "enabled": "On"
+    },
+    {
+      "row": 62,
+      "group": "Sales",
+      "label": "Payment Status",
+      "key": "payment_status",
+      "enabled": "On"
+    },
+    {
+      "row": 63,
+      "group": "Sales",
+      "label": "Amount Paid",
+      "key": "amount_paid",
+      "enabled": "On"
+    },
+    {
+      "row": 64,
+      "group": "Sales",
+      "label": "Outstanding Amount",
+      "key": "outstanding_amount",
+      "enabled": "On"
+    },
+    {
+      "row": 65,
+      "group": "Sales",
+      "label": "Refund Date and Time",
+      "key": "refund_date_and_time",
+      "enabled": "On"
+    },
+    {
+      "row": 66,
+      "group": "Sales",
+      "label": "Refund Amount",
+      "key": "refund_amount",
+      "enabled": "On"
+    },
+    {
+      "row": 67,
+      "group": "Sales",
+      "label": "Refund Method",
+      "key": "refund_method",
+      "enabled": "On"
+    },
+    {
+      "row": 68,
+      "group": "Sales",
+      "label": "Refund Reference",
+      "key": "refund_reference",
+      "enabled": "On"
+    },
+    {
+      "row": 69,
+      "group": "Sales",
+      "label": "Refund Status",
+      "key": "refund_status",
+      "enabled": "On"
+    },
+    {
+      "row": 70,
+      "group": "Sales",
+      "label": "Refund Reason",
+      "key": "refund_reason",
+      "enabled": "On"
+    },
+    {
+      "row": 71,
+      "group": "Sales",
+      "label": "Returned Quantity",
+      "key": "returned_quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 72,
+      "group": "Sales",
+      "label": "Restocked Quantity",
+      "key": "restocked_quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 73,
+      "group": "Sales",
+      "label": "Total Refunded",
+      "key": "total_refunded",
+      "enabled": "On"
+    },
+    {
+      "row": 74,
+      "group": "Sales",
+      "label": "Discount Applied",
+      "key": "discount_applied",
+      "enabled": "On"
+    },
+    {
+      "row": 75,
+      "group": "Sales",
+      "label": "Gross Sales",
+      "key": "gross_sales",
+      "enabled": "On"
+    },
+    {
+      "row": 76,
+      "group": "Sales",
+      "label": "Net Sales",
+      "key": "net_sales",
+      "enabled": "On"
+    },
+    {
+      "row": 77,
+      "group": "Sales",
+      "label": "Total Transactions",
+      "key": "total_transactions",
+      "enabled": "On"
+    },
+    {
+      "row": 78,
+      "group": "Sales",
+      "label": "Total Discounts",
+      "key": "total_discounts",
+      "enabled": "On"
+    },
+    {
+      "row": 79,
+      "group": "Sales",
+      "label": "Total Refunds",
+      "key": "total_refunds",
+      "enabled": "On"
+    },
+    {
+      "row": 80,
+      "group": "Sales",
+      "label": "Total Collected",
+      "key": "total_collected",
+      "enabled": "On"
+    },
+    {
+      "row": 81,
+      "group": "Sales",
+      "label": "Average Transaction Value",
+      "key": "average_transaction_value",
+      "enabled": "On"
+    },
+    {
+      "row": 82,
+      "group": "Sales",
+      "label": "Gross Profit",
+      "key": "gross_profit",
+      "enabled": "On"
+    },
+    {
+      "row": 83,
+      "group": "Sales",
+      "label": "Outstanding Payments",
+      "key": "outstanding_payments",
+      "enabled": "On"
+    },
+    {
+      "row": 84,
+      "group": "Inventory",
+      "label": "Supplier Billing Date",
+      "key": "supplier_billing_date",
+      "enabled": "On"
+    },
+    {
+      "row": 85,
+      "group": "Inventory",
+      "label": "Supplier Invoice Number",
+      "key": "supplier_invoice_number",
+      "enabled": "On"
+    },
+    {
+      "row": 86,
+      "group": "Inventory",
+      "label": "Batch Number",
+      "key": "batch_number",
+      "enabled": "On"
+    },
+    {
+      "row": 87,
+      "group": "Inventory",
+      "label": "Expiry Date",
+      "key": "expiry_date",
+      "enabled": "On"
+    },
+    {
+      "row": 88,
+      "group": "Inventory",
+      "label": "Received Quantity",
+      "key": "received_quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 89,
+      "group": "Inventory",
+      "label": "Unit Purchase Cost",
+      "key": "unit_purchase_cost",
+      "enabled": "On"
+    },
+    {
+      "row": 90,
+      "group": "Inventory",
+      "label": "Storage Location",
+      "key": "storage_location",
+      "enabled": "On"
+    },
+    {
+      "row": 91,
+      "group": "Inventory",
+      "label": "Total Quantity",
+      "key": "total_quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 92,
+      "group": "Inventory",
+      "label": "Nearest Expiry Date",
+      "key": "nearest_expiry_date",
+      "enabled": "On"
+    },
+    {
+      "row": 93,
+      "group": "Inventory",
+      "label": "Last Updated",
+      "key": "last_updated",
+      "enabled": "On"
+    },
+    {
+      "row": 94,
+      "group": "Inventory",
+      "label": "Remaining Quantity",
+      "key": "remaining_quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 95,
+      "group": "Inventory",
+      "label": "Average Unit Cost",
+      "key": "average_unit_cost",
+      "enabled": "On"
+    },
+    {
+      "row": 96,
+      "group": "Inventory",
+      "label": "Expiry Status",
+      "key": "expiry_status",
+      "enabled": "On"
+    },
+    {
+      "row": 97,
+      "group": "Inventory",
+      "label": "Days Until Expiry",
+      "key": "days_until_expiry",
+      "enabled": "On"
+    },
+    {
+      "row": 98,
+      "group": "Inventory",
+      "label": "Stock Condition",
+      "key": "stock_condition",
+      "enabled": "On"
+    },
+    {
+      "row": 99,
+      "group": "Inventory",
+      "label": "On Hand Quantity",
+      "key": "on_hand_quantity",
+      "enabled": "On"
+    },
+    {
+      "row": 100,
+      "group": "Inventory",
+      "label": "Received At",
+      "key": "received_at",
+      "enabled": "On"
+    },
+    {
+      "row": 101,
+      "group": "Inventory",
+      "label": "Storage Location Name English",
+      "key": "storage_location_name_english",
+      "enabled": "On"
+    },
+    {
+      "row": 102,
+      "group": "Inventory",
+      "label": "Storage Location Name Sinhala",
+      "key": "storage_location_name_sinhala",
+      "enabled": "On"
+    },
+    {
+      "row": 103,
+      "group": "Inventory",
+      "label": "Storage Location Name Tamil",
+      "key": "storage_location_name_tamil",
+      "enabled": "On"
+    },
+    {
+      "row": 104,
+      "group": "Inventory",
+      "label": "Location Status",
+      "key": "location_status",
+      "enabled": "On"
+    },
+    {
+      "row": 105,
+      "group": "Inventory",
+      "label": "Movement ID",
+      "key": "movement_id",
+      "enabled": "On"
+    },
+    {
+      "row": 106,
+      "group": "Inventory",
+      "label": "Movement Date and Time",
+      "key": "movement_date_and_time",
+      "enabled": "On"
+    },
+    {
+      "row": 107,
+      "group": "Inventory",
+      "label": "Movement Type",
+      "key": "movement_type",
+      "enabled": "On"
+    },
+    {
+      "row": 108,
+      "group": "Inventory",
+      "label": "Reference Number",
+      "key": "reference_number",
+      "enabled": "On"
+    },
+    {
+      "row": 109,
+      "group": "Inventory",
+      "label": "Quantity Before",
+      "key": "quantity_before",
+      "enabled": "On"
+    },
+    {
+      "row": 110,
+      "group": "Inventory",
+      "label": "Quantity Change",
+      "key": "quantity_change",
+      "enabled": "On"
+    },
+    {
+      "row": 111,
+      "group": "Inventory",
+      "label": "Quantity After",
+      "key": "quantity_after",
+      "enabled": "On"
+    },
+    {
+      "row": 112,
+      "group": "Inventory",
+      "label": "Unit Cost",
+      "key": "unit_cost",
+      "enabled": "On"
+    },
+    {
+      "row": 113,
+      "group": "Inventory",
+      "label": "Reason",
+      "key": "reason",
+      "enabled": "On"
+    },
+    {
+      "row": 114,
+      "group": "Inventory",
+      "label": "Movement Notes",
+      "key": "movement_notes",
+      "enabled": "On"
+    },
+    {
+      "row": 115,
+      "group": "Inventory",
+      "label": "Admin ID",
+      "key": "admin_id",
+      "enabled": "On"
+    },
+    {
+      "row": 116,
+      "group": "Inventory",
+      "label": "Total Products",
+      "key": "total_products",
+      "enabled": "On"
+    },
+    {
+      "row": 117,
+      "group": "Inventory",
+      "label": "Total Inventory Value",
+      "key": "total_inventory_value",
+      "enabled": "On"
+    },
+    {
+      "row": 118,
+      "group": "Inventory",
+      "label": "Total Retail Value",
+      "key": "total_retail_value",
+      "enabled": "On"
+    },
+    {
+      "row": 119,
+      "group": "Inventory",
+      "label": "In Stock Products",
+      "key": "in_stock_products",
+      "enabled": "On"
+    },
+    {
+      "row": 120,
+      "group": "Inventory",
+      "label": "Low Stock Products",
+      "key": "low_stock_products",
+      "enabled": "On"
+    },
+    {
+      "row": 121,
+      "group": "Inventory",
+      "label": "Out of Stock Products",
+      "key": "out_of_stock_products",
+      "enabled": "On"
+    },
+    {
+      "row": 122,
+      "group": "Inventory",
+      "label": "Near Expiry Batches",
+      "key": "near_expiry_batches",
+      "enabled": "On"
+    },
+    {
+      "row": 123,
+      "group": "Inventory",
+      "label": "Expired Batches",
+      "key": "expired_batches",
+      "enabled": "On"
+    },
+    {
+      "row": 124,
+      "group": "Inventory",
+      "label": "Damaged Stock Value",
+      "key": "damaged_stock_value",
+      "enabled": "On"
+    },
+    {
+      "row": 125,
+      "group": "Suppliers",
+      "label": "Supplier ID",
+      "key": "supplier_id",
+      "enabled": "On"
+    },
+    {
+      "row": 126,
+      "group": "Suppliers",
+      "label": "Supplier Name",
+      "key": "supplier_name",
+      "enabled": "On"
+    },
+    {
+      "row": 127,
+      "group": "Suppliers",
+      "label": "Company Name",
+      "key": "company_name",
+      "enabled": "On"
+    },
+    {
+      "row": 128,
+      "group": "Suppliers",
+      "label": "Contact Person",
+      "key": "contact_person",
+      "enabled": "On"
+    },
+    {
+      "row": 129,
+      "group": "Suppliers",
+      "label": "Phone Number",
+      "key": "phone_number",
+      "enabled": "On"
+    },
+    {
+      "row": 130,
+      "group": "Suppliers",
+      "label": "Alternative Phone Number",
+      "key": "alternative_phone_number",
+      "enabled": "On"
+    },
+    {
+      "row": 131,
+      "group": "Suppliers",
+      "label": "Email Address",
+      "key": "email_address",
+      "enabled": "On"
+    },
+    {
+      "row": 132,
+      "group": "Suppliers",
+      "label": "Street Address",
+      "key": "street_address",
+      "enabled": "On"
+    },
+    {
+      "row": 133,
+      "group": "Suppliers",
+      "label": "City",
+      "key": "city",
+      "enabled": "On"
+    },
+    {
+      "row": 134,
+      "group": "Suppliers",
+      "label": "Supplier Status",
+      "key": "supplier_status",
+      "enabled": "On"
+    },
+    {
+      "row": 135,
+      "group": "Suppliers",
+      "label": "Supplier Notes",
+      "key": "supplier_notes",
+      "enabled": "On"
+    },
+    {
+      "row": 136,
+      "group": "Expenses",
+      "label": "Expense ID",
+      "key": "expense_id",
+      "enabled": "On"
+    },
+    {
+      "row": 137,
+      "group": "Expenses",
+      "label": "Expense Date",
+      "key": "expense_date",
+      "enabled": "On"
+    },
+    {
+      "row": 138,
+      "group": "Expenses",
+      "label": "Expense Description",
+      "key": "expense_description",
+      "enabled": "On"
+    },
+    {
+      "row": 139,
+      "group": "Expenses",
+      "label": "Expense Amount",
+      "key": "expense_amount",
+      "enabled": "On"
+    },
+    {
+      "row": 140,
+      "group": "Expenses",
+      "label": "Due Date",
+      "key": "due_date",
+      "enabled": "On"
+    },
+    {
+      "row": 141,
+      "group": "Expenses",
+      "label": "Expense Payment Status",
+      "key": "expense_payment_status",
+      "enabled": "On"
+    },
+    {
+      "row": 142,
+      "group": "Expenses",
+      "label": "Paid At",
+      "key": "paid_at",
+      "enabled": "On"
+    },
+    {
+      "row": 143,
+      "group": "Expenses",
+      "label": "Expense Notes",
+      "key": "expense_notes",
+      "enabled": "On"
+    },
+    {
+      "row": 144,
+      "group": "Expenses",
+      "label": "Due Status",
+      "key": "due_status",
+      "enabled": "On"
+    },
+    {
+      "row": 145,
+      "group": "Expenses",
+      "label": "Total Expenses",
+      "key": "total_expenses",
+      "enabled": "On"
+    },
+    {
+      "row": 146,
+      "group": "Expenses",
+      "label": "Expense Entry Count",
+      "key": "expense_entry_count",
+      "enabled": "On"
+    },
+    {
+      "row": 147,
+      "group": "Account",
+      "label": "Full Name",
+      "key": "full_name",
+      "enabled": "On"
+    },
+    {
+      "row": 148,
+      "group": "Account",
+      "label": "Username",
+      "key": "username",
+      "enabled": "On"
+    },
+    {
+      "row": 149,
+      "group": "Account",
+      "label": "Admin Email Address",
+      "key": "admin_email_address",
+      "enabled": "On"
+    },
+    {
+      "row": 150,
+      "group": "Account",
+      "label": "Admin Phone Number",
+      "key": "admin_phone_number",
+      "enabled": "On"
+    },
+    {
+      "row": 151,
+      "group": "Account",
+      "label": "Preferred Language",
+      "key": "preferred_language",
+      "enabled": "On"
+    },
+    {
+      "row": 152,
+      "group": "Account",
+      "label": "Account Status",
+      "key": "account_status",
+      "enabled": "On"
+    },
+    {
+      "row": 153,
+      "group": "Account",
+      "label": "Last Login At",
+      "key": "last_login_at",
+      "enabled": "On"
+    },
+    {
+      "row": 154,
+      "group": "Notifications",
+      "label": "Low Stock Alerts Enabled",
+      "key": "low_stock_alerts_enabled",
+      "enabled": "On"
+    },
+    {
+      "row": 155,
+      "group": "Notifications",
+      "label": "Near Expiry Alerts Enabled",
+      "key": "near_expiry_alerts_enabled",
+      "enabled": "On"
+    },
+    {
+      "row": 156,
+      "group": "Notifications",
+      "label": "Expiry Date Alerts Enabled",
+      "key": "expiry_date_alerts_enabled",
+      "enabled": "On"
+    },
+    {
+      "row": 157,
+      "group": "Notifications",
+      "label": "Expiry Warning Days",
+      "key": "expiry_warning_days",
+      "enabled": "On"
+    },
+    {
+      "row": 158,
+      "group": "Notifications",
+      "label": "Expense Due Alerts Enabled",
+      "key": "expense_due_alerts_enabled",
+      "enabled": "On"
+    },
+    {
+      "row": 159,
+      "group": "Notifications",
+      "label": "Expense Warning Days",
+      "key": "expense_warning_days",
+      "enabled": "On"
+    },
+    {
+      "row": 160,
+      "group": "Notifications",
+      "label": "Notification Channel",
+      "key": "notification_channel",
+      "enabled": "On"
+    },
+    {
+      "row": 161,
+      "group": "Notifications",
+      "label": "Notification Language",
+      "key": "notification_language",
+      "enabled": "On"
+    },
+    {
+      "row": 162,
+      "group": "Notifications",
+      "label": "Notification Type",
+      "key": "notification_type",
+      "enabled": "On"
+    },
+    {
+      "row": 163,
+      "group": "Notifications",
+      "label": "Delivery Status",
+      "key": "delivery_status",
+      "enabled": "On"
+    },
+    {
+      "row": 164,
+      "group": "Notifications",
+      "label": "Scheduled At",
+      "key": "scheduled_at",
+      "enabled": "On"
+    },
+    {
+      "row": 165,
+      "group": "Notifications",
+      "label": "Sent At",
+      "key": "sent_at",
+      "enabled": "On"
+    },
+    {
+      "row": 166,
+      "group": "Notifications",
+      "label": "Read At",
+      "key": "read_at",
+      "enabled": "On"
+    },
+    {
+      "row": 167,
+      "group": "Notifications",
+      "label": "Resolved At",
+      "key": "resolved_at",
+      "enabled": "On"
+    },
+    {
+      "row": 168,
+      "group": "Dashboard",
+      "label": "Daily Revenue",
+      "key": "daily_revenue",
+      "enabled": "On"
+    },
+    {
+      "row": 169,
+      "group": "Dashboard",
+      "label": "Daily Transactions",
+      "key": "daily_transactions",
+      "enabled": "On"
+    },
+    {
+      "row": 170,
+      "group": "Dashboard",
+      "label": "Daily Expenses",
+      "key": "daily_expenses",
+      "enabled": "On"
+    },
+    {
+      "row": 171,
+      "group": "Dashboard",
+      "label": "Total Categories",
+      "key": "total_categories",
+      "enabled": "On"
+    },
+    {
+      "row": 172,
+      "group": "Dashboard",
+      "label": "Products Near Expiry",
+      "key": "products_near_expiry",
+      "enabled": "On"
+    },
+    {
+      "row": 173,
+      "group": "Dashboard",
+      "label": "Total Suppliers",
+      "key": "total_suppliers",
+      "enabled": "On"
+    },
+    {
+      "row": 174,
+      "group": "Dashboard",
+      "label": "Expenses Due Soon",
+      "key": "expenses_due_soon",
+      "enabled": "On"
+    },
+    {
+      "row": 175,
+      "group": "Dashboard",
+      "label": "Overdue Expenses",
+      "key": "overdue_expenses",
+      "enabled": "On"
+    }
+  ],
+  "Page fields": [
+    {
+      "row": 6,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Product ID",
+      "key": "product_id"
+    },
+    {
+      "row": 7,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Product Name English",
+      "key": "product_name_english"
+    },
+    {
+      "row": 8,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Product Name Sinhala",
+      "key": "product_name_sinhala"
+    },
+    {
+      "row": 9,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Product Name Tamil",
+      "key": "product_name_tamil"
+    },
+    {
+      "row": 10,
+      "page": "Products",
+      "section": "Product form",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 11,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 12,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Unit of Measure",
+      "key": "unit_of_measure"
+    },
+    {
+      "row": 13,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Unit Selling Price",
+      "key": "unit_selling_price"
+    },
+    {
+      "row": 14,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Offer Rate",
+      "key": "offer_rate"
+    },
+    {
+      "row": 15,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Unit Billing Price",
+      "key": "unit_billing_price"
+    },
+    {
+      "row": 16,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Category",
+      "key": "category"
+    },
+    {
+      "row": 17,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Brand",
+      "key": "brand"
+    },
+    {
+      "row": 18,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Minimum Stock Quantity",
+      "key": "minimum_stock_quantity"
+    },
+    {
+      "row": 19,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Description English",
+      "key": "description_english"
+    },
+    {
+      "row": 20,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Description Sinhala",
+      "key": "description_sinhala"
+    },
+    {
+      "row": 21,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Description Tamil",
+      "key": "description_tamil"
+    },
+    {
+      "row": 22,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Product Image",
+      "key": "product_image"
+    },
+    {
+      "row": 23,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Preferred Supplier",
+      "key": "preferred_supplier"
+    },
+    {
+      "row": 24,
+      "page": "Products",
+      "section": "Product form",
+      "label": "Product Status",
+      "key": "product_status"
+    },
+    {
+      "row": 25,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Supplier",
+      "key": "supplier"
+    },
+    {
+      "row": 26,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Supplier Billing Date",
+      "key": "supplier_billing_date"
+    },
+    {
+      "row": 27,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Supplier Invoice Number",
+      "key": "supplier_invoice_number"
+    },
+    {
+      "row": 28,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 29,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Expiry Date",
+      "key": "expiry_date"
+    },
+    {
+      "row": 30,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Received Quantity",
+      "key": "received_quantity"
+    },
+    {
+      "row": 31,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Unit Purchase Cost",
+      "key": "unit_purchase_cost"
+    },
+    {
+      "row": 32,
+      "page": "Products",
+      "section": "Batch entry",
+      "label": "Storage Location",
+      "key": "storage_location"
+    },
+    {
+      "row": 33,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Product Image",
+      "key": "product_image"
+    },
+    {
+      "row": 34,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 35,
+      "page": "Products",
+      "section": "Product list",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 36,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 37,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Category",
+      "key": "category"
+    },
+    {
+      "row": 38,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Brand",
+      "key": "brand"
+    },
+    {
+      "row": 39,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Unit Selling Price",
+      "key": "unit_selling_price"
+    },
+    {
+      "row": 40,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Unit Billing Price",
+      "key": "unit_billing_price"
+    },
+    {
+      "row": 41,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Available Stock",
+      "key": "available_stock"
+    },
+    {
+      "row": 42,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Stock Status",
+      "key": "stock_status"
+    },
+    {
+      "row": 43,
+      "page": "Products",
+      "section": "Product list",
+      "label": "Product Status",
+      "key": "product_status"
+    },
+    {
+      "row": 44,
+      "page": "Products",
+      "section": "Search",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 45,
+      "page": "Products",
+      "section": "Search",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 46,
+      "page": "Products",
+      "section": "Search",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 47,
+      "page": "Products",
+      "section": "Filters",
+      "label": "Category",
+      "key": "category"
+    },
+    {
+      "row": 48,
+      "page": "Products",
+      "section": "Filters",
+      "label": "Brand",
+      "key": "brand"
+    },
+    {
+      "row": 49,
+      "page": "Products",
+      "section": "Filters",
+      "label": "Product Status",
+      "key": "product_status"
+    },
+    {
+      "row": 50,
+      "page": "Products",
+      "section": "Filters",
+      "label": "Stock Status",
+      "key": "stock_status"
+    },
+    {
+      "row": 51,
+      "page": "Products",
+      "section": "Categories and brands",
+      "label": "Category Name English",
+      "key": "category_name_english"
+    },
+    {
+      "row": 52,
+      "page": "Products",
+      "section": "Categories and brands",
+      "label": "Category Name Sinhala",
+      "key": "category_name_sinhala"
+    },
+    {
+      "row": 53,
+      "page": "Products",
+      "section": "Categories and brands",
+      "label": "Category Name Tamil",
+      "key": "category_name_tamil"
+    },
+    {
+      "row": 54,
+      "page": "Products",
+      "section": "Categories and brands",
+      "label": "Brand Name",
+      "key": "brand_name"
+    },
+    {
+      "row": 55,
+      "page": "Sales",
+      "section": "Transaction details",
+      "label": "Transaction ID",
+      "key": "transaction_id"
+    },
+    {
+      "row": 56,
+      "page": "Sales",
+      "section": "Transaction details",
+      "label": "Invoice Number",
+      "key": "invoice_number"
+    },
+    {
+      "row": 57,
+      "page": "Sales",
+      "section": "Transaction details",
+      "label": "Transaction Date",
+      "key": "transaction_date"
+    },
+    {
+      "row": 58,
+      "page": "Sales",
+      "section": "Transaction details",
+      "label": "Transaction Time",
+      "key": "transaction_time"
+    },
+    {
+      "row": 59,
+      "page": "Sales",
+      "section": "Transaction details",
+      "label": "Sale Status",
+      "key": "sale_status"
+    },
+    {
+      "row": 60,
+      "page": "Sales",
+      "section": "Transaction details",
+      "label": "Sale Notes",
+      "key": "sale_notes"
+    },
+    {
+      "row": 61,
+      "page": "Sales",
+      "section": "Customer details",
+      "label": "Customer ID",
+      "key": "customer_id"
+    },
+    {
+      "row": 62,
+      "page": "Sales",
+      "section": "Customer details",
+      "label": "Customer Name",
+      "key": "customer_name"
+    },
+    {
+      "row": 63,
+      "page": "Sales",
+      "section": "Customer details",
+      "label": "Customer Mobile Number",
+      "key": "customer_mobile_number"
+    },
+    {
+      "row": 64,
+      "page": "Sales",
+      "section": "Customer details",
+      "label": "Membership Number",
+      "key": "membership_number"
+    },
+    {
+      "row": 65,
+      "page": "Sales",
+      "section": "Customer details",
+      "label": "Loyalty Points Earned",
+      "key": "loyalty_points_earned"
+    },
+    {
+      "row": 66,
+      "page": "Sales",
+      "section": "Customer details",
+      "label": "Loyalty Points Redeemed",
+      "key": "loyalty_points_redeemed"
+    },
+    {
+      "row": 67,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 68,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 69,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 70,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 71,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Quantity",
+      "key": "quantity"
+    },
+    {
+      "row": 72,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Unit of Measure",
+      "key": "unit_of_measure"
+    },
+    {
+      "row": 73,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Unit Selling Price",
+      "key": "unit_selling_price"
+    },
+    {
+      "row": 74,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Unit Billing Price",
+      "key": "unit_billing_price"
+    },
+    {
+      "row": 75,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Discount Amount",
+      "key": "discount_amount"
+    },
+    {
+      "row": 76,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Tax Amount",
+      "key": "tax_amount"
+    },
+    {
+      "row": 77,
+      "page": "Sales",
+      "section": "Purchased items",
+      "label": "Line Total",
+      "key": "line_total"
+    },
+    {
+      "row": 78,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Item Count",
+      "key": "item_count"
+    },
+    {
+      "row": 79,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Subtotal",
+      "key": "subtotal"
+    },
+    {
+      "row": 80,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Item Discount Total",
+      "key": "item_discount_total"
+    },
+    {
+      "row": 81,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Invoice Discount",
+      "key": "invoice_discount"
+    },
+    {
+      "row": 82,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Loyalty Discount",
+      "key": "loyalty_discount"
+    },
+    {
+      "row": 83,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Total Discount",
+      "key": "total_discount"
+    },
+    {
+      "row": 84,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Taxable Amount",
+      "key": "taxable_amount"
+    },
+    {
+      "row": 85,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Tax Amount",
+      "key": "tax_amount"
+    },
+    {
+      "row": 86,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Additional Charges",
+      "key": "additional_charges"
+    },
+    {
+      "row": 87,
+      "page": "Sales",
+      "section": "Billing summary",
+      "label": "Grand Total",
+      "key": "grand_total"
+    },
+    {
+      "row": 88,
+      "page": "Sales",
+      "section": "Payment details",
+      "label": "Payment Date and Time",
+      "key": "payment_date_and_time"
+    },
+    {
+      "row": 89,
+      "page": "Sales",
+      "section": "Payment details",
+      "label": "Payment Method",
+      "key": "payment_method"
+    },
+    {
+      "row": 90,
+      "page": "Sales",
+      "section": "Payment details",
+      "label": "Payment Reference",
+      "key": "payment_reference"
+    },
+    {
+      "row": 91,
+      "page": "Sales",
+      "section": "Payment details",
+      "label": "Payment Amount",
+      "key": "payment_amount"
+    },
+    {
+      "row": 92,
+      "page": "Sales",
+      "section": "Payment details",
+      "label": "Payment Status",
+      "key": "payment_status"
+    },
+    {
+      "row": 93,
+      "page": "Sales",
+      "section": "Payment details",
+      "label": "Amount Paid",
+      "key": "amount_paid"
+    },
+    {
+      "row": 94,
+      "page": "Sales",
+      "section": "Payment details",
+      "label": "Outstanding Amount",
+      "key": "outstanding_amount"
+    },
+    {
+      "row": 95,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Refund Date and Time",
+      "key": "refund_date_and_time"
+    },
+    {
+      "row": 96,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Refund Amount",
+      "key": "refund_amount"
+    },
+    {
+      "row": 97,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Refund Method",
+      "key": "refund_method"
+    },
+    {
+      "row": 98,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Refund Reference",
+      "key": "refund_reference"
+    },
+    {
+      "row": 99,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Refund Status",
+      "key": "refund_status"
+    },
+    {
+      "row": 100,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Refund Reason",
+      "key": "refund_reason"
+    },
+    {
+      "row": 101,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Returned Quantity",
+      "key": "returned_quantity"
+    },
+    {
+      "row": 102,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Restocked Quantity",
+      "key": "restocked_quantity"
+    },
+    {
+      "row": 103,
+      "page": "Sales",
+      "section": "Refund details",
+      "label": "Total Refunded",
+      "key": "total_refunded"
+    },
+    {
+      "row": 104,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Invoice Number",
+      "key": "invoice_number"
+    },
+    {
+      "row": 105,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Transaction Date",
+      "key": "transaction_date"
+    },
+    {
+      "row": 106,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Transaction Time",
+      "key": "transaction_time"
+    },
+    {
+      "row": 107,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Customer Name",
+      "key": "customer_name"
+    },
+    {
+      "row": 108,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Item Count",
+      "key": "item_count"
+    },
+    {
+      "row": 109,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Subtotal",
+      "key": "subtotal"
+    },
+    {
+      "row": 110,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Total Discount",
+      "key": "total_discount"
+    },
+    {
+      "row": 111,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Grand Total",
+      "key": "grand_total"
+    },
+    {
+      "row": 112,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Payment Method",
+      "key": "payment_method"
+    },
+    {
+      "row": 113,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Payment Status",
+      "key": "payment_status"
+    },
+    {
+      "row": 114,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Sale Status",
+      "key": "sale_status"
+    },
+    {
+      "row": 115,
+      "page": "Sales",
+      "section": "Sales history",
+      "label": "Refund Status",
+      "key": "refund_status"
+    },
+    {
+      "row": 116,
+      "page": "Sales",
+      "section": "Search",
+      "label": "Invoice Number",
+      "key": "invoice_number"
+    },
+    {
+      "row": 117,
+      "page": "Sales",
+      "section": "Search",
+      "label": "Customer Name",
+      "key": "customer_name"
+    },
+    {
+      "row": 118,
+      "page": "Sales",
+      "section": "Search",
+      "label": "Customer Mobile Number",
+      "key": "customer_mobile_number"
+    },
+    {
+      "row": 119,
+      "page": "Sales",
+      "section": "Search",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 120,
+      "page": "Sales",
+      "section": "Search",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 121,
+      "page": "Sales",
+      "section": "Search",
+      "label": "Payment Reference",
+      "key": "payment_reference"
+    },
+    {
+      "row": 122,
+      "page": "Sales",
+      "section": "Filters",
+      "label": "Transaction Date",
+      "key": "transaction_date"
+    },
+    {
+      "row": 123,
+      "page": "Sales",
+      "section": "Filters",
+      "label": "Transaction Time",
+      "key": "transaction_time"
+    },
+    {
+      "row": 124,
+      "page": "Sales",
+      "section": "Filters",
+      "label": "Payment Method",
+      "key": "payment_method"
+    },
+    {
+      "row": 125,
+      "page": "Sales",
+      "section": "Filters",
+      "label": "Payment Status",
+      "key": "payment_status"
+    },
+    {
+      "row": 126,
+      "page": "Sales",
+      "section": "Filters",
+      "label": "Discount Applied",
+      "key": "discount_applied"
+    },
+    {
+      "row": 127,
+      "page": "Sales",
+      "section": "Filters",
+      "label": "Grand Total",
+      "key": "grand_total"
+    },
+    {
+      "row": 128,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Gross Sales",
+      "key": "gross_sales"
+    },
+    {
+      "row": 129,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Net Sales",
+      "key": "net_sales"
+    },
+    {
+      "row": 130,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Total Transactions",
+      "key": "total_transactions"
+    },
+    {
+      "row": 131,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Total Discounts",
+      "key": "total_discounts"
+    },
+    {
+      "row": 132,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Total Refunds",
+      "key": "total_refunds"
+    },
+    {
+      "row": 133,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Total Collected",
+      "key": "total_collected"
+    },
+    {
+      "row": 134,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Average Transaction Value",
+      "key": "average_transaction_value"
+    },
+    {
+      "row": 135,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Gross Profit",
+      "key": "gross_profit"
+    },
+    {
+      "row": 136,
+      "page": "Sales",
+      "section": "Summary cards",
+      "label": "Outstanding Payments",
+      "key": "outstanding_payments"
+    },
+    {
+      "row": 137,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Product Image",
+      "key": "product_image"
+    },
+    {
+      "row": 138,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 139,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 140,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 141,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Category",
+      "key": "category"
+    },
+    {
+      "row": 142,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Total Quantity",
+      "key": "total_quantity"
+    },
+    {
+      "row": 143,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Available Stock",
+      "key": "available_stock"
+    },
+    {
+      "row": 144,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Stock Status",
+      "key": "stock_status"
+    },
+    {
+      "row": 145,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Unit Billing Price",
+      "key": "unit_billing_price"
+    },
+    {
+      "row": 146,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Unit Selling Price",
+      "key": "unit_selling_price"
+    },
+    {
+      "row": 147,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Minimum Stock Quantity",
+      "key": "minimum_stock_quantity"
+    },
+    {
+      "row": 148,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Nearest Expiry Date",
+      "key": "nearest_expiry_date"
+    },
+    {
+      "row": 149,
+      "page": "Inventory",
+      "section": "Stock overview",
+      "label": "Last Updated",
+      "key": "last_updated"
+    },
+    {
+      "row": 150,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Product ID",
+      "key": "product_id"
+    },
+    {
+      "row": 151,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 152,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 153,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 154,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Product Image",
+      "key": "product_image"
+    },
+    {
+      "row": 155,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Category",
+      "key": "category"
+    },
+    {
+      "row": 156,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Brand",
+      "key": "brand"
+    },
+    {
+      "row": 157,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Supplier",
+      "key": "supplier"
+    },
+    {
+      "row": 158,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Product Status",
+      "key": "product_status"
+    },
+    {
+      "row": 159,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Storage Location",
+      "key": "storage_location"
+    },
+    {
+      "row": 160,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 161,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Received Quantity",
+      "key": "received_quantity"
+    },
+    {
+      "row": 162,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Remaining Quantity",
+      "key": "remaining_quantity"
+    },
+    {
+      "row": 163,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Unit Purchase Cost",
+      "key": "unit_purchase_cost"
+    },
+    {
+      "row": 164,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Average Unit Cost",
+      "key": "average_unit_cost"
+    },
+    {
+      "row": 165,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Expiry Date",
+      "key": "expiry_date"
+    },
+    {
+      "row": 166,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Expiry Status",
+      "key": "expiry_status"
+    },
+    {
+      "row": 167,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Days Until Expiry",
+      "key": "days_until_expiry"
+    },
+    {
+      "row": 168,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "Stock Condition",
+      "key": "stock_condition"
+    },
+    {
+      "row": 169,
+      "page": "Inventory",
+      "section": "Stock details",
+      "label": "On Hand Quantity",
+      "key": "on_hand_quantity"
+    },
+    {
+      "row": 170,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Supplier",
+      "key": "supplier"
+    },
+    {
+      "row": 171,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Supplier Invoice Number",
+      "key": "supplier_invoice_number"
+    },
+    {
+      "row": 172,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Supplier Billing Date",
+      "key": "supplier_billing_date"
+    },
+    {
+      "row": 173,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Received At",
+      "key": "received_at"
+    },
+    {
+      "row": 174,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 175,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 176,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Expiry Date",
+      "key": "expiry_date"
+    },
+    {
+      "row": 177,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Received Quantity",
+      "key": "received_quantity"
+    },
+    {
+      "row": 178,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Unit Purchase Cost",
+      "key": "unit_purchase_cost"
+    },
+    {
+      "row": 179,
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "label": "Storage Location",
+      "key": "storage_location"
+    },
+    {
+      "row": 180,
+      "page": "Inventory",
+      "section": "Storage locations",
+      "label": "Storage Location",
+      "key": "storage_location"
+    },
+    {
+      "row": 181,
+      "page": "Inventory",
+      "section": "Storage locations",
+      "label": "Storage Location Name English",
+      "key": "storage_location_name_english"
+    },
+    {
+      "row": 182,
+      "page": "Inventory",
+      "section": "Storage locations",
+      "label": "Storage Location Name Sinhala",
+      "key": "storage_location_name_sinhala"
+    },
+    {
+      "row": 183,
+      "page": "Inventory",
+      "section": "Storage locations",
+      "label": "Storage Location Name Tamil",
+      "key": "storage_location_name_tamil"
+    },
+    {
+      "row": 184,
+      "page": "Inventory",
+      "section": "Storage locations",
+      "label": "Location Status",
+      "key": "location_status"
+    },
+    {
+      "row": 185,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Movement ID",
+      "key": "movement_id"
+    },
+    {
+      "row": 186,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Movement Date and Time",
+      "key": "movement_date_and_time"
+    },
+    {
+      "row": 187,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Movement Type",
+      "key": "movement_type"
+    },
+    {
+      "row": 188,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Reference Number",
+      "key": "reference_number"
+    },
+    {
+      "row": 189,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 190,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 191,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Storage Location",
+      "key": "storage_location"
+    },
+    {
+      "row": 192,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Stock Condition",
+      "key": "stock_condition"
+    },
+    {
+      "row": 193,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Quantity Before",
+      "key": "quantity_before"
+    },
+    {
+      "row": 194,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Quantity Change",
+      "key": "quantity_change"
+    },
+    {
+      "row": 195,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Quantity After",
+      "key": "quantity_after"
+    },
+    {
+      "row": 196,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Unit Cost",
+      "key": "unit_cost"
+    },
+    {
+      "row": 197,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Reason",
+      "key": "reason"
+    },
+    {
+      "row": 198,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Movement Notes",
+      "key": "movement_notes"
+    },
+    {
+      "row": 199,
+      "page": "Inventory",
+      "section": "Stock movements",
+      "label": "Admin ID",
+      "key": "admin_id"
+    },
+    {
+      "row": 200,
+      "page": "Inventory",
+      "section": "Search",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 201,
+      "page": "Inventory",
+      "section": "Search",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 202,
+      "page": "Inventory",
+      "section": "Search",
+      "label": "Barcode",
+      "key": "barcode"
+    },
+    {
+      "row": 203,
+      "page": "Inventory",
+      "section": "Search",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 204,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Category",
+      "key": "category"
+    },
+    {
+      "row": 205,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Brand",
+      "key": "brand"
+    },
+    {
+      "row": 206,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Supplier",
+      "key": "supplier"
+    },
+    {
+      "row": 207,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Storage Location",
+      "key": "storage_location"
+    },
+    {
+      "row": 208,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Expiry Date",
+      "key": "expiry_date"
+    },
+    {
+      "row": 209,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Last Updated",
+      "key": "last_updated"
+    },
+    {
+      "row": 210,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Stock Status",
+      "key": "stock_status"
+    },
+    {
+      "row": 211,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Movement Date and Time",
+      "key": "movement_date_and_time"
+    },
+    {
+      "row": 212,
+      "page": "Inventory",
+      "section": "Filters",
+      "label": "Movement Type",
+      "key": "movement_type"
+    },
+    {
+      "row": 213,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Total Products",
+      "key": "total_products"
+    },
+    {
+      "row": 214,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Total Inventory Value",
+      "key": "total_inventory_value"
+    },
+    {
+      "row": 215,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Total Retail Value",
+      "key": "total_retail_value"
+    },
+    {
+      "row": 216,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "In Stock Products",
+      "key": "in_stock_products"
+    },
+    {
+      "row": 217,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Low Stock Products",
+      "key": "low_stock_products"
+    },
+    {
+      "row": 218,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Out of Stock Products",
+      "key": "out_of_stock_products"
+    },
+    {
+      "row": 219,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Near Expiry Batches",
+      "key": "near_expiry_batches"
+    },
+    {
+      "row": 220,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Expired Batches",
+      "key": "expired_batches"
+    },
+    {
+      "row": 221,
+      "page": "Inventory",
+      "section": "Summary cards",
+      "label": "Damaged Stock Value",
+      "key": "damaged_stock_value"
+    },
+    {
+      "row": 222,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Supplier ID",
+      "key": "supplier_id"
+    },
+    {
+      "row": 223,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Supplier Name",
+      "key": "supplier_name"
+    },
+    {
+      "row": 224,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Company Name",
+      "key": "company_name"
+    },
+    {
+      "row": 225,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Contact Person",
+      "key": "contact_person"
+    },
+    {
+      "row": 226,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Phone Number",
+      "key": "phone_number"
+    },
+    {
+      "row": 227,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Alternative Phone Number",
+      "key": "alternative_phone_number"
+    },
+    {
+      "row": 228,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Email Address",
+      "key": "email_address"
+    },
+    {
+      "row": 229,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Street Address",
+      "key": "street_address"
+    },
+    {
+      "row": 230,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "City",
+      "key": "city"
+    },
+    {
+      "row": 231,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Supplier Status",
+      "key": "supplier_status"
+    },
+    {
+      "row": 232,
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "label": "Supplier Notes",
+      "key": "supplier_notes"
+    },
+    {
+      "row": 233,
+      "page": "Suppliers",
+      "section": "Supplier list",
+      "label": "Supplier Name",
+      "key": "supplier_name"
+    },
+    {
+      "row": 234,
+      "page": "Suppliers",
+      "section": "Supplier list",
+      "label": "Company Name",
+      "key": "company_name"
+    },
+    {
+      "row": 235,
+      "page": "Suppliers",
+      "section": "Supplier list",
+      "label": "Contact Person",
+      "key": "contact_person"
+    },
+    {
+      "row": 236,
+      "page": "Suppliers",
+      "section": "Supplier list",
+      "label": "Phone Number",
+      "key": "phone_number"
+    },
+    {
+      "row": 237,
+      "page": "Suppliers",
+      "section": "Supplier list",
+      "label": "Email Address",
+      "key": "email_address"
+    },
+    {
+      "row": 238,
+      "page": "Suppliers",
+      "section": "Supplier list",
+      "label": "Supplier Status",
+      "key": "supplier_status"
+    },
+    {
+      "row": 239,
+      "page": "Suppliers",
+      "section": "Search",
+      "label": "Supplier Name",
+      "key": "supplier_name"
+    },
+    {
+      "row": 240,
+      "page": "Suppliers",
+      "section": "Search",
+      "label": "Company Name",
+      "key": "company_name"
+    },
+    {
+      "row": 241,
+      "page": "Suppliers",
+      "section": "Search",
+      "label": "Email Address",
+      "key": "email_address"
+    },
+    {
+      "row": 242,
+      "page": "Suppliers",
+      "section": "Search",
+      "label": "Phone Number",
+      "key": "phone_number"
+    },
+    {
+      "row": 243,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Expense ID",
+      "key": "expense_id"
+    },
+    {
+      "row": 244,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Expense Date",
+      "key": "expense_date"
+    },
+    {
+      "row": 245,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Expense Description",
+      "key": "expense_description"
+    },
+    {
+      "row": 246,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Expense Amount",
+      "key": "expense_amount"
+    },
+    {
+      "row": 247,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Due Date",
+      "key": "due_date"
+    },
+    {
+      "row": 248,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Expense Payment Status",
+      "key": "expense_payment_status"
+    },
+    {
+      "row": 249,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Paid At",
+      "key": "paid_at"
+    },
+    {
+      "row": 250,
+      "page": "Expenses",
+      "section": "Expense form",
+      "label": "Expense Notes",
+      "key": "expense_notes"
+    },
+    {
+      "row": 251,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Expense Date",
+      "key": "expense_date"
+    },
+    {
+      "row": 252,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Expense Description",
+      "key": "expense_description"
+    },
+    {
+      "row": 253,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Expense Amount",
+      "key": "expense_amount"
+    },
+    {
+      "row": 254,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Due Date",
+      "key": "due_date"
+    },
+    {
+      "row": 255,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Due Status",
+      "key": "due_status"
+    },
+    {
+      "row": 256,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Expense Payment Status",
+      "key": "expense_payment_status"
+    },
+    {
+      "row": 257,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Paid At",
+      "key": "paid_at"
+    },
+    {
+      "row": 258,
+      "page": "Expenses",
+      "section": "Expense list",
+      "label": "Expense Notes",
+      "key": "expense_notes"
+    },
+    {
+      "row": 259,
+      "page": "Expenses",
+      "section": "Filters",
+      "label": "Expense Date",
+      "key": "expense_date"
+    },
+    {
+      "row": 260,
+      "page": "Expenses",
+      "section": "Filters",
+      "label": "Due Date",
+      "key": "due_date"
+    },
+    {
+      "row": 261,
+      "page": "Expenses",
+      "section": "Filters",
+      "label": "Expense Payment Status",
+      "key": "expense_payment_status"
+    },
+    {
+      "row": 262,
+      "page": "Expenses",
+      "section": "Summary cards",
+      "label": "Total Expenses",
+      "key": "total_expenses"
+    },
+    {
+      "row": 263,
+      "page": "Expenses",
+      "section": "Summary cards",
+      "label": "Expense Entry Count",
+      "key": "expense_entry_count"
+    },
+    {
+      "row": 264,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Admin ID",
+      "key": "admin_id"
+    },
+    {
+      "row": 265,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Full Name",
+      "key": "full_name"
+    },
+    {
+      "row": 266,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Username",
+      "key": "username"
+    },
+    {
+      "row": 267,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Admin Email Address",
+      "key": "admin_email_address"
+    },
+    {
+      "row": 268,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Admin Phone Number",
+      "key": "admin_phone_number"
+    },
+    {
+      "row": 269,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Preferred Language",
+      "key": "preferred_language"
+    },
+    {
+      "row": 270,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Account Status",
+      "key": "account_status"
+    },
+    {
+      "row": 271,
+      "page": "Account",
+      "section": "Profile",
+      "label": "Last Login At",
+      "key": "last_login_at"
+    },
+    {
+      "row": 272,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Low Stock Alerts Enabled",
+      "key": "low_stock_alerts_enabled"
+    },
+    {
+      "row": 273,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Near Expiry Alerts Enabled",
+      "key": "near_expiry_alerts_enabled"
+    },
+    {
+      "row": 274,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Expiry Date Alerts Enabled",
+      "key": "expiry_date_alerts_enabled"
+    },
+    {
+      "row": 275,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Expiry Warning Days",
+      "key": "expiry_warning_days"
+    },
+    {
+      "row": 276,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Expense Due Alerts Enabled",
+      "key": "expense_due_alerts_enabled"
+    },
+    {
+      "row": 277,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Expense Warning Days",
+      "key": "expense_warning_days"
+    },
+    {
+      "row": 278,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Notification Channel",
+      "key": "notification_channel"
+    },
+    {
+      "row": 279,
+      "page": "Notifications",
+      "section": "Alert settings",
+      "label": "Notification Language",
+      "key": "notification_language"
+    },
+    {
+      "row": 280,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Notification Type",
+      "key": "notification_type"
+    },
+    {
+      "row": 281,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 282,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 283,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Expense Description",
+      "key": "expense_description"
+    },
+    {
+      "row": 284,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Delivery Status",
+      "key": "delivery_status"
+    },
+    {
+      "row": 285,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Scheduled At",
+      "key": "scheduled_at"
+    },
+    {
+      "row": 286,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Sent At",
+      "key": "sent_at"
+    },
+    {
+      "row": 287,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Read At",
+      "key": "read_at"
+    },
+    {
+      "row": 288,
+      "page": "Notifications",
+      "section": "Notification list",
+      "label": "Resolved At",
+      "key": "resolved_at"
+    },
+    {
+      "row": 289,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Daily Revenue",
+      "key": "daily_revenue"
+    },
+    {
+      "row": 290,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Daily Transactions",
+      "key": "daily_transactions"
+    },
+    {
+      "row": 291,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Daily Expenses",
+      "key": "daily_expenses"
+    },
+    {
+      "row": 292,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Total Products",
+      "key": "total_products"
+    },
+    {
+      "row": 293,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Total Categories",
+      "key": "total_categories"
+    },
+    {
+      "row": 294,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Products Near Expiry",
+      "key": "products_near_expiry"
+    },
+    {
+      "row": 295,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Total Suppliers",
+      "key": "total_suppliers"
+    },
+    {
+      "row": 296,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Expenses Due Soon",
+      "key": "expenses_due_soon"
+    },
+    {
+      "row": 297,
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "label": "Overdue Expenses",
+      "key": "overdue_expenses"
+    },
+    {
+      "row": 298,
+      "page": "Dashboard",
+      "section": "Recent sales",
+      "label": "Invoice Number",
+      "key": "invoice_number"
+    },
+    {
+      "row": 299,
+      "page": "Dashboard",
+      "section": "Recent sales",
+      "label": "Transaction Date",
+      "key": "transaction_date"
+    },
+    {
+      "row": 300,
+      "page": "Dashboard",
+      "section": "Recent sales",
+      "label": "Transaction Time",
+      "key": "transaction_time"
+    },
+    {
+      "row": 301,
+      "page": "Dashboard",
+      "section": "Recent sales",
+      "label": "Grand Total",
+      "key": "grand_total"
+    },
+    {
+      "row": 302,
+      "page": "Dashboard",
+      "section": "Recent sales",
+      "label": "Payment Method",
+      "key": "payment_method"
+    },
+    {
+      "row": 303,
+      "page": "Dashboard",
+      "section": "Restocking",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 304,
+      "page": "Dashboard",
+      "section": "Restocking",
+      "label": "SKU",
+      "key": "sku"
+    },
+    {
+      "row": 305,
+      "page": "Dashboard",
+      "section": "Restocking",
+      "label": "Available Stock",
+      "key": "available_stock"
+    },
+    {
+      "row": 306,
+      "page": "Dashboard",
+      "section": "Restocking",
+      "label": "Minimum Stock Quantity",
+      "key": "minimum_stock_quantity"
+    },
+    {
+      "row": 307,
+      "page": "Dashboard",
+      "section": "Expiring products",
+      "label": "Product Name",
+      "key": "product_name"
+    },
+    {
+      "row": 308,
+      "page": "Dashboard",
+      "section": "Expiring products",
+      "label": "Batch Number",
+      "key": "batch_number"
+    },
+    {
+      "row": 309,
+      "page": "Dashboard",
+      "section": "Expiring products",
+      "label": "Expiry Date",
+      "key": "expiry_date"
+    },
+    {
+      "row": 310,
+      "page": "Dashboard",
+      "section": "Expiring products",
+      "label": "Days Until Expiry",
+      "key": "days_until_expiry"
+    },
+    {
+      "row": 311,
+      "page": "Dashboard",
+      "section": "Expiring products",
+      "label": "Remaining Quantity",
+      "key": "remaining_quantity"
+    },
+    {
+      "row": 312,
+      "page": "Dashboard",
+      "section": "Upcoming expenses",
+      "label": "Expense Description",
+      "key": "expense_description"
+    },
+    {
+      "row": 313,
+      "page": "Dashboard",
+      "section": "Upcoming expenses",
+      "label": "Expense Amount",
+      "key": "expense_amount"
+    },
+    {
+      "row": 314,
+      "page": "Dashboard",
+      "section": "Upcoming expenses",
+      "label": "Due Date",
+      "key": "due_date"
+    },
+    {
+      "row": 315,
+      "page": "Dashboard",
+      "section": "Upcoming expenses",
+      "label": "Due Status",
+      "key": "due_status"
+    }
+  ]
+}

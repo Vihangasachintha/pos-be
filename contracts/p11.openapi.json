@@ -1,0 +1,790 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Herath SuperPOS P11 draft",
+    "version": "0.1.0",
+    "description": "M01 contract examples for synthetic compatibility checks. Authentication transport and production policy require confirmation before publication. No P11 operation is enabled in M01."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/sales": {
+      "post": {
+        "operationId": "postSale",
+        "summary": "Post one sale",
+        "description": "Authenticate and authorize before replay. The server validates the quote and prices the basket. Commit sale, payment facts and stock together. Same operation key, actor and canonical payload return the recorded result even after quote changes. Changed payload under the same key yields 409. Record verified payment evidence only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OperationKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleRequest"
+              },
+              "example": {
+                "customer_id": null,
+                "expected_grand_total": "930.00",
+                "items": [
+                  {
+                    "product_id": "00000000-0000-4000-8000-000000000001",
+                    "quantity": "2",
+                    "expected_unit_billing_price": "315.00"
+                  },
+                  {
+                    "product_id": "00000000-0000-4000-8000-000000000002",
+                    "quantity": "0.750",
+                    "expected_unit_billing_price": "400.00"
+                  }
+                ],
+                "payments": [
+                  {
+                    "payment_method": "cash",
+                    "payment_amount": "530.00"
+                  },
+                  {
+                    "payment_method": "card",
+                    "payment_amount": "400.00",
+                    "payment_reference": "test-provider:000042"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original committed result on identical authorized replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleReceipt"
+                },
+                "example": {
+                  "transaction_id": "00000000-0000-4000-8000-000000000003",
+                  "invoice_number": "000042",
+                  "transaction_date_and_time": "2026-12-20T10:00:00+05:30",
+                  "currency": "LKR",
+                  "subtotal": "1000.00",
+                  "total_discount": "70.00",
+                  "tax_amount": "0.00",
+                  "additional_charges": "0.00",
+                  "grand_total": "930.00",
+                  "confirmed_total": "930.00",
+                  "outstanding_balance": "0.00",
+                  "payment_status": "paid"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "201": {
+            "description": "Committed sale",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleReceipt"
+                },
+                "example": {
+                  "transaction_id": "00000000-0000-4000-8000-000000000003",
+                  "invoice_number": "000042",
+                  "transaction_date_and_time": "2026-12-20T10:00:00+05:30",
+                  "currency": "LKR",
+                  "subtotal": "1000.00",
+                  "total_discount": "70.00",
+                  "tax_amount": "0.00",
+                  "additional_charges": "0.00",
+                  "grand_total": "930.00",
+                  "confirmed_total": "930.00",
+                  "outstanding_balance": "0.00",
+                  "payment_status": "paid"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_REQUEST",
+                  "request_id": "00000000-0000-4000-8000-000000000010"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "request_id": "00000000-0000-4000-8000-000000000011"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "403": {
+            "description": "Action denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "request_id": "00000000-0000-4000-8000-000000000012"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "404": {
+            "description": "Referenced object absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RECORD_NOT_FOUND",
+                  "request_id": "00000000-0000-4000-8000-000000000013"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current data or original request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "request_id": "00000000-0000-4000-8000-000000000020"
+                    }
+                  },
+                  "PRICE_CHANGED": {
+                    "value": {
+                      "code": "PRICE_CHANGED",
+                      "request_id": "00000000-0000-4000-8000-000000000021"
+                    }
+                  },
+                  "INSUFFICIENT_STOCK": {
+                    "value": {
+                      "code": "INSUFFICIENT_STOCK",
+                      "request_id": "00000000-0000-4000-8000-000000000022"
+                    }
+                  },
+                  "PAYMENT_REFERENCE_CONFLICT": {
+                    "value": {
+                      "code": "PAYMENT_REFERENCE_CONFLICT",
+                      "request_id": "00000000-0000-4000-8000-000000000023"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "request_id": "00000000-0000-4000-8000-000000000014"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable or result uncertain; recover with the original key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TEMPORARILY_UNAVAILABLE",
+                  "request_id": "00000000-0000-4000-8000-000000000015"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sales/{transaction_id}/payments": {
+      "post": {
+        "operationId": "postSalePayment",
+        "summary": "Record a later payment",
+        "description": "Bind authorization, original invoice, operation key and canonical payload. Apply confirmed value up to the outstanding amount under the invoice lock. Reuse the original result on authorized replay.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OperationKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Payment"
+              },
+              "example": {
+                "payment_method": "cash",
+                "payment_amount": "50.00"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original committed result on identical authorized replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentReceipt"
+                },
+                "example": {
+                  "payment_id": "00000000-0000-4000-8000-000000000004",
+                  "transaction_id": "00000000-0000-4000-8000-000000000005",
+                  "payment_amount": "50.00",
+                  "outstanding_balance": "0.00",
+                  "payment_status": "paid"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "201": {
+            "description": "Committed payment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentReceipt"
+                },
+                "example": {
+                  "payment_id": "00000000-0000-4000-8000-000000000004",
+                  "transaction_id": "00000000-0000-4000-8000-000000000005",
+                  "payment_amount": "50.00",
+                  "outstanding_balance": "0.00",
+                  "payment_status": "paid"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_REQUEST",
+                  "request_id": "00000000-0000-4000-8000-000000000010"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "request_id": "00000000-0000-4000-8000-000000000011"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "403": {
+            "description": "Action denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "request_id": "00000000-0000-4000-8000-000000000012"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "404": {
+            "description": "Referenced object absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RECORD_NOT_FOUND",
+                  "request_id": "00000000-0000-4000-8000-000000000013"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current data or original request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "request_id": "00000000-0000-4000-8000-000000000020"
+                    }
+                  },
+                  "BALANCE_CHANGED": {
+                    "value": {
+                      "code": "BALANCE_CHANGED",
+                      "request_id": "00000000-0000-4000-8000-000000000021"
+                    }
+                  },
+                  "PAYMENT_REFERENCE_CONFLICT": {
+                    "value": {
+                      "code": "PAYMENT_REFERENCE_CONFLICT",
+                      "request_id": "00000000-0000-4000-8000-000000000022"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "request_id": "00000000-0000-4000-8000-000000000014"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable or result uncertain; recover with the original key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TEMPORARILY_UNAVAILABLE",
+                  "request_id": "00000000-0000-4000-8000-000000000015"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "OperationKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Stable command identifier, distinct from the response trace identifier.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "00000000-0000-4000-8000-000000000040"
+      }
+    },
+    "schemas": {
+      "SaleRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "customer_id",
+          "expected_grand_total",
+          "items",
+          "payments"
+        ],
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "expected_grand_total": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/SaleItem"
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            }
+          }
+        }
+      },
+      "SaleItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id",
+          "quantity",
+          "expected_unit_billing_price"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$",
+            "not": {
+              "pattern": "^0(\\.0{1,6})?$"
+            }
+          },
+          "expected_unit_billing_price": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          }
+        }
+      },
+      "Payment": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "payment_method",
+              "payment_amount"
+            ],
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "enum": [
+                  "cash"
+                ]
+              },
+              "payment_amount": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$",
+                "not": {
+                  "enum": [
+                    "0.00"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "payment_method",
+              "payment_amount",
+              "payment_reference"
+            ],
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "qr"
+                ]
+              },
+              "payment_amount": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$",
+                "not": {
+                  "enum": [
+                    "0.00"
+                  ]
+                }
+              },
+              "payment_reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "description": "Provider-qualified reference from verified external settlement evidence."
+              }
+            }
+          }
+        ]
+      },
+      "SaleReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "transaction_id",
+          "invoice_number",
+          "transaction_date_and_time",
+          "currency",
+          "subtotal",
+          "total_discount",
+          "tax_amount",
+          "additional_charges",
+          "grand_total",
+          "confirmed_total",
+          "outstanding_balance",
+          "payment_status"
+        ],
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "transaction_date_and_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "LKR"
+            ]
+          },
+          "subtotal": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "total_discount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "tax_amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "additional_charges": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "grand_total": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "confirmed_total": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "outstanding_balance": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          }
+        }
+      },
+      "PaymentReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payment_id",
+          "transaction_id",
+          "payment_amount",
+          "outstanding_balance",
+          "payment_status"
+        ],
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transaction_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payment_amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$",
+            "not": {
+              "enum": [
+                "0.00"
+              ]
+            }
+          },
+          "outstanding_balance": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          }
+        }
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "enum": [
+          "unpaid",
+          "partial",
+          "paid"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "request_id"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]+$"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "headers": {
+      "RequestId": {
+        "description": "Trace ID for this HTTP response; may differ on replay.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    }
+  }
+}

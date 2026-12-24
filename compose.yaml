@@ -1,0 +1,21 @@
+name: herath-superpos-dev
+services:
+  db:
+    image: postgres:18.7
+    ports:
+      - "127.0.0.1:${SUPERPOS_DB_PORT:-15432}:5432"
+    environment:
+      POSTGRES_USER: superpos_migrator
+      POSTGRES_PASSWORD: ${SUPERPOS_MIGRATION_PASSWORD:?Set a local migration password}
+      POSTGRES_DB: superpos_dev
+      SUPERPOS_RUNTIME_PASSWORD: ${SUPERPOS_RUNTIME_PASSWORD:?Set a distinct local runtime password}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./dev/init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U superpos_migrator -d superpos_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  postgres-data:

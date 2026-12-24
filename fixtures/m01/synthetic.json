@@ -1,0 +1,125 @@
+{
+  "assumptions": {
+    "currency": "LKR",
+    "timezone": "Asia/Colombo",
+    "tax": "0.00",
+    "fees": "0.00",
+    "invoice_discount": "0.00",
+    "loyalty_discount": "0.00"
+  },
+  "sale": {
+    "operation_key": "00000000-0000-4000-8000-000000000040",
+    "request": {
+      "customer_id": null,
+      "expected_grand_total": "930.00",
+      "items": [
+        {
+          "product_id": "00000000-0000-4000-8000-000000000001",
+          "quantity": "2",
+          "expected_unit_billing_price": "315.00"
+        },
+        {
+          "product_id": "00000000-0000-4000-8000-000000000002",
+          "quantity": "0.750",
+          "expected_unit_billing_price": "400.00"
+        }
+      ],
+      "payments": [
+        {
+          "payment_method": "cash",
+          "payment_amount": "530.00"
+        },
+        {
+          "payment_method": "card",
+          "payment_amount": "400.00",
+          "payment_reference": "test-provider:000042"
+        }
+      ]
+    },
+    "catalogue": [
+      {
+        "product_id": "00000000-0000-4000-8000-000000000001",
+        "sku": "000101",
+        "barcode": "0000000000101",
+        "unit": "piece",
+        "list_price": "350.00",
+        "offer_rate": "10.0000",
+        "batch_id": "00000000-0000-4000-8000-000000000006",
+        "stock_before": "10",
+        "historical_unit_cost": "80.000000"
+      },
+      {
+        "product_id": "00000000-0000-4000-8000-000000000002",
+        "sku": "000102",
+        "barcode": "0000000000102",
+        "unit": "kg",
+        "list_price": "400.00",
+        "offer_rate": "0.0000",
+        "batch_id": "00000000-0000-4000-8000-000000000007",
+        "stock_before": "3.000",
+        "historical_unit_cost": "100.000000"
+      }
+    ],
+    "return": {
+      "operation_key": "00000000-0000-4000-8000-000000000041",
+      "sale_line_product_id": "00000000-0000-4000-8000-000000000001",
+      "quantity": "1",
+      "changed_catalogue_unit_price": "500.00",
+      "date": "2026-12-20"
+    },
+    "expected": {
+      "response": {
+        "transaction_id": "00000000-0000-4000-8000-000000000003",
+        "invoice_number": "000042",
+        "transaction_date_and_time": "2026-12-20T10:00:00+05:30",
+        "currency": "LKR",
+        "subtotal": "1000.00",
+        "total_discount": "70.00",
+        "tax_amount": "0.00",
+        "additional_charges": "0.00",
+        "grand_total": "930.00",
+        "confirmed_total": "930.00",
+        "outstanding_balance": "0.00",
+        "payment_status": "paid"
+      },
+      "invoice_count": 1,
+      "payment_count": 2,
+      "issue_movement_count": 2,
+      "stock_after_sale": [
+        "8.000000",
+        "2.250000"
+      ],
+      "same_key_additional_effects": 0,
+      "changed_payload_status": 409,
+      "changed_payload_code": "IDEMPOTENCY_CONFLICT",
+      "credit": "315.00",
+      "net_sales": "615.00",
+      "net_collection": "615.00",
+      "average_ticket": "930.00",
+      "original_payment_status": "paid"
+    }
+  },
+  "inventory": {
+    "receipts": [
+      {
+        "operation_key": "00000000-0000-4000-8000-000000000042",
+        "batch_id": "00000000-0000-4000-8000-000000000008",
+        "quantity": "10",
+        "unit_cost": "80.000000"
+      },
+      {
+        "operation_key": "00000000-0000-4000-8000-000000000043",
+        "batch_id": "00000000-0000-4000-8000-000000000009",
+        "quantity": "5",
+        "unit_cost": "100.000000"
+      }
+    ],
+    "expected": {
+      "batches": 2,
+      "movements": 2,
+      "physical_quantity": "15.000000",
+      "carrying_cost": "1300.00",
+      "same_key_additional_effects": 0
+    }
+  }
+}

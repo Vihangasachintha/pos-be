@@ -1,0 +1,117 @@
+name: Backend checks and API compatibility
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      frontend_commit:
+        description: Full frontend commit SHA to verify with this backend
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: be
+          persist-credentials: false
+      - uses: actions/setup-go@v6.1.0
+        with:
+          go-version-file: be/go.mod
+          cache-dependency-path: be/go.sum
+      - name: Check backend
+        working-directory: be
+        run: |
+          test -z "$(gofmt -l cmd internal migrations)"
+          go mod tidy -diff
+          go mod verify
+          go vet ./...
+          go test -race ./...
+          go build -o "$RUNNER_TEMP/superpos" ./cmd/superpos
+      - name: Check frontend checkout configuration
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          FRONTEND_REPOSITORY: ${{ vars.SUPERPOS_FRONTEND_REPOSITORY }}
+          FRONTEND_COMMIT: ${{ inputs.frontend_commit }}
+        run: |
+          if [[ ! "$FRONTEND_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "Set SUPERPOS_FRONTEND_REPOSITORY to the frontend repository in owner/name format."
+            exit 1
+          fi
+          if [[ ! "$FRONTEND_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Enter a full lowercase frontend commit SHA."
+            exit 1
+          fi
+      - uses: actions/checkout@v7.0.1
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          repository: ${{ vars.SUPERPOS_FRONTEND_REPOSITORY }}
+          ref: ${{ inputs.frontend_commit }}
+          path: fe
+          token: ${{ secrets.SUPERPOS_FRONTEND_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          node-version-file: fe/.nvmrc
+          cache: npm
+          cache-dependency-path: fe/package-lock.json
+      - name: Check frontend and contract
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: fe
+        run: |
+          test "$(npm --version)" = "10.9.3"
+          npm ci --no-fund
+          npm run generate:api -- --check
+          npm test
+          npm run typecheck
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Start isolated PostgreSQL
+        working-directory: be
+        run: |
+          migrator="$(openssl rand -hex 24)"
+          runtime="$(openssl rand -hex 24)"
+          echo "::add-mask::$migrator"
+          echo "::add-mask::$runtime"
+          {
+            echo "SUPERPOS_MIGRATION_PASSWORD=$migrator"
+            echo "SUPERPOS_RUNTIME_PASSWORD=$runtime"
+          } >> "$GITHUB_ENV"
+          SUPERPOS_MIGRATION_PASSWORD="$migrator" SUPERPOS_RUNTIME_PASSWORD="$runtime" docker compose up -d --wait
+          address="$(SUPERPOS_MIGRATION_PASSWORD="$migrator" SUPERPOS_RUNTIME_PASSWORD="$runtime" docker compose port db 5432)"
+          {
+            echo "SUPERPOS_MIGRATION_URL=postgres://superpos_migrator:$migrator@$address/superpos_dev?sslmode=disable"
+            echo "SUPERPOS_TEST_DATABASE_URL=postgres://superpos_migrator:$migrator@$address/superpos_test?sslmode=disable"
+            echo "SUPERPOS_DATABASE_URL=postgres://superpos_app:$runtime@$address/superpos_dev?sslmode=disable"
+          } >> "$GITHUB_ENV"
+      - name: Verify migration and readiness
+        working-directory: be
+        env:
+          CHECK_BROWSER: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          "$RUNNER_TEMP/superpos" migrate
+          "$RUNNER_TEMP/superpos" migrate
+          go test -race -count=1 -tags=integration ./...
+          "$RUNNER_TEMP/superpos" serve &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8080/readyz
+          if [[ "$CHECK_BROWSER" == true ]]; then
+            (cd ../fe && npm run test:browser)
+          fi
+      - name: Stop isolated PostgreSQL
+        if: always()
+        working-directory: be
+        run: |
+          if [[ -n "$SUPERPOS_MIGRATION_PASSWORD" ]]; then
+            docker compose down
+          fi
