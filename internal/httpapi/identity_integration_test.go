@@ -62,7 +62,7 @@ func testIdentity(t *testing.T) identityFixture {
 	owner := stdlib.OpenDB(*config)
 	t.Cleanup(func() { owner.Close() })
 	applied, err := database.Migrate(ctx, owner, migrations.Files)
-	if err != nil || len(applied) != 3 {
+	if err != nil || len(applied) != 5 {
 		t.Fatalf("fresh migration: applied %d versions, error %v", len(applied), err)
 	}
 
@@ -71,7 +71,7 @@ func testIdentity(t *testing.T) identityFixture {
 		return err
 	}))
 	t.Cleanup(func() { runtime.Close() })
-	server := httptest.NewTLSServer(httpapi.NewWithIdentity(runtime, identity.New(runtime, time.Hour), testOrigin))
+	server := httptest.NewTLSServer(httpapi.NewWithCatalogueImages(runtime, identity.New(runtime, time.Hour), testOrigin, t.TempDir()))
 	t.Cleanup(server.Close)
 	return identityFixture{owner: owner, runtime: runtime, server: server}
 }

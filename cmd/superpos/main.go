@@ -134,9 +134,13 @@ func serve(ctx context.Context) error {
 }
 
 func serveHTTP(ctx context.Context, address, origin string, lifetime time.Duration, db *sql.DB) error {
+	imageDirectory := os.Getenv("SUPERPOS_PRODUCT_IMAGE_DIR")
+	if imageDirectory == "" {
+		imageDirectory = ".data/product-images"
+	}
 	server := &http.Server{
 		Addr:              address,
-		Handler:           httpapi.NewWithIdentity(db, identity.New(db, lifetime), origin),
+		Handler:           httpapi.NewWithCatalogueImages(db, identity.New(db, lifetime), origin, imageDirectory),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

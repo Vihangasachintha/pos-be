@@ -46,6 +46,10 @@ func ValidateOrigin(origin string, allowLocalHTTP bool) error {
 }
 
 func NewWithIdentity(db *sql.DB, service *identity.Service, origin string) http.Handler {
+	return NewWithCatalogueImages(db, service, origin, ".data/product-images")
+}
+
+func NewWithCatalogueImages(db *sql.DB, service *identity.Service, origin, imageDirectory string) http.Handler {
 	mux := newMux(db)
 	api := identityRoutes{service: service, origin: origin, secure: strings.HasPrefix(origin, "https://")}
 	mux.HandleFunc("POST /api/v1/sessions", api.route(api.signIn))
@@ -53,6 +57,7 @@ func NewWithIdentity(db *sql.DB, service *identity.Service, origin string) http.
 	mux.HandleFunc("GET /api/v1/me", api.route(api.getProfile))
 	mux.HandleFunc("PATCH /api/v1/me", api.route(api.updateProfile))
 	registerAdministration(mux, db, api)
+	registerCatalogue(mux, db, api, catalogue.ImageStore{Directory: imageDirectory})
 	return mux
 }
 
@@ -246,6 +251,7 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 	var field identity.FieldError
 	var invalid database.InvalidField
 	var hidden database.HiddenField
+	var duplicate catalogue.DuplicateField
 	switch {
 	case errors.Is(err, errRequest):
 		status, body.Code = http.StatusBadRequest, "invalid_request"
@@ -268,6 +274,12 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 		status, body.Code = http.StatusConflict, "stale_revision"
 	case errors.Is(err, catalogue.ErrDuplicate):
 		status, body.Code = http.StatusConflict, "possible_duplicate"
+	case errors.As(err, &duplicate):
+		status, body.Code, body.Field = http.StatusConflict, "duplicate_catalogue_field", string(duplicate)
+	case errors.Is(err, catalogue.ErrReferenced):
+		status, body.Code = http.StatusConflict, "classification_referenced"
+	case errors.Is(err, catalogue.ErrUnitLocked):
+		status, body.Code, body.Field = http.StatusConflict, "product_unit_locked", "unit_of_measure"
 	case errors.Is(err, database.ErrNotFound):
 		status, body.Code = http.StatusNotFound, "not_found"
 	default:

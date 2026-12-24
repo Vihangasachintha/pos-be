@@ -113,7 +113,12 @@ func TestMigrationLifecycle(t *testing.T) {
 	`); err != nil {
 		t.Fatal(err)
 	}
-	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	m03, err := migrations.Files.ReadFile("00003_administration.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00003_administration.sql"] = &fstest.MapFile{Data: m03}
+	upgrade, err = database.Migrate(ctx, db, files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("M02 to M03 upgrade: applied %d, error %v", len(upgrade), err)
 	}
@@ -129,9 +134,50 @@ func TestMigrationLifecycle(t *testing.T) {
 				AND english_enabled AND sinhala_enabled AND tamil_enabled) = 1`).Scan(&valid); err != nil || !valid {
 		t.Fatalf("upgrade should preserve administrators and seed the M03 configuration: %t, %v", valid, err)
 	}
+	if _, err := db.ExecContext(ctx, "INSERT INTO suppliers (company_name) VALUES ('Synthetic Supplier'); UPDATE field_settings SET enabled = false WHERE field_key = 'barcode'"); err != nil {
+		t.Fatal(err)
+	}
+	m04, err := migrations.Files.ReadFile("00004_catalogue.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00004_catalogue.sql"] = &fstest.MapFile{Data: m04}
+	upgrade, err = database.Migrate(ctx, db, files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("M03 to M04 upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(4)
+	for _, name := range []string{"categories", "brands", "products"} {
+		assertTable(name, true)
+	}
+	for _, name := range []string{"stock_movements", "stock_balances", "stock_batches"} {
+		assertTable(name, false)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT FROM suppliers WHERE company_name = 'Synthetic Supplier')
+		AND EXISTS (SELECT FROM field_settings WHERE field_key = 'barcode' AND NOT enabled)
+		AND NOT EXISTS (SELECT FROM products)`).Scan(&valid); err != nil || !valid {
+		t.Fatalf("catalogue upgrade must preserve suppliers and switches and start empty: %t, %v", valid, err)
+	}
+	if _, err := db.ExecContext(ctx, `WITH old_brand AS (
+		INSERT INTO brands (brand_name) VALUES ('Existing Brand') RETURNING brand_id
+	) INSERT INTO products (sku, product_name_english, brand_id, unit_of_measure, unit_selling_price)
+	SELECT '000105', 'Existing Product', brand_id, 'piece', 10 FROM old_brand`); err != nil {
+		t.Fatal(err)
+	}
+	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("brand translation upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(5)
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT FROM products JOIN brands USING (brand_id) WHERE sku = '000105' AND brand_name = 'Existing Brand'
+			AND brand_name_sinhala IS NULL AND brand_name_tamil IS NULL
+	) AND (SELECT count(*) FROM field_settings) = 170`).Scan(&valid); err != nil || !valid {
+		t.Fatalf("brand upgrade must preserve existing labels, links and switches: %t, %v", valid, err)
+	}
 	repeat, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(repeat) != 0 {
-		t.Fatalf("repeated M03 upgrade: applied %d, error %v", len(repeat), err)
+		t.Fatalf("repeated brand upgrade: applied %d, error %v", len(repeat), err)
 	}
 	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
 }

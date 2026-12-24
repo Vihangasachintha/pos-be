@@ -41,11 +41,21 @@ Apply migrations as the database owner with the existing `superpos_app` runtime 
 
 ## Field settings and suppliers
 
-Apply migration 00003 before starting the current API. It creates the singleton store language policy, seeds all 170 switches from the verified workbook mapping, and creates the supplier directory. English is the default and all three languages and all field switches start enabled. The field seed inserts missing keys and preserves existing choices. Use a later migration when adding or revising registry entries.
+Migration 00003 creates the singleton store language policy, seeds all 170 switches from the verified workbook mapping, and creates the supplier directory. English is the default and all three languages and all field switches start enabled. The field seed inserts missing keys and preserves existing choices. Use a later migration when adding or revising registry entries.
 
 The [administration contract](contracts/administration.openapi.json) defines protected field and language reads and updates, the supplier directory and the active-only `GET /api/v1/suppliers/lookup` endpoint. Settings changes require the last revision and commit with an audit entry. A stale revision returns HTTP 409. Supplier edits use the record's revision, and an empty string clears a visible optional value. Optional phone values are text. Search strips formatting for the phone match and retains leading zeros. A matching company and contact returns a warning that the administrator can explicitly confirm.
 
 Deactivate a supplier to remove it from new purchase choices while keeping its directory record. The catalogue service provides a row-locked eligibility check for the future receipt transaction. Use the stored supplier UUID for historical references.
+
+## Catalogue and product images
+
+Apply migrations through 00005 before serving the catalogue. The [catalogue contract](contracts/catalogue.openapi.json) defines category and brand directories, a reassignment preview, product search and editing, server price previews and protected image reads. Category and brand deletion returns HTTP 409 while products reference the entry. Preview reassignment again after a classification or affected membership changes.
+
+Brands keep their required default name and can have optional Sinhala and Tamil names. Directory search matches all three names. The existing Brand Name field switch controls all three. An empty string clears an optional translation.
+
+Product codes are text. Products start with zero available stock and have no expiry until inventory records exist. Catalogue edits use the current revision and accept Piece, Kilogram or Litre. Minimum stock accepts whole pieces or up to six decimal places for kg and litres. The LKR billing preview applies the offer to the list price and rounds half-up to cents. The first stock movement freezes the base unit. Future ledger writers must lock the product row before validating its unit and inserting movements.
+
+Set `SUPERPOS_PRODUCT_IMAGE_DIR` to a persistent service-owned, backed-up directory. The local default is `.data/product-images` relative to the Go working directory. The API accepts JPEG and PNG up to 2 MiB and 2048 pixels per side, re-encodes them to PNG and serves the current image through the authenticated product route. If a reverse proxy caps body size, allow 3 MiB for catalogue JSON uploads. Include the image directory with the PostgreSQL backup and restore both to the same target instance. Retain replaced files for the lifetime of database backups that can reference them. For a consistent backup, take the image copy after the database snapshot while the image store is append-only.
 
 ## Verification
 
@@ -62,7 +72,7 @@ go test -v -count=1 -tags=integration ./...
 go build -o bin/superpos.exe ./cmd/superpos
 ```
 
-The integration tests create disposable schemas in `superpos_test`. They exercise clean install, repeat, rollback, the M02-to-M03 upgrade, identity and the administration API using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
+The integration tests create disposable schemas in `superpos_test` and use temporary image storage. They exercise clean install, repeat, rollback, forward upgrades, and the identity, administration and catalogue APIs using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
 
 ## Integration with the frontend
 
