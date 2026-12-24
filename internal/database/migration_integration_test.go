@@ -1,0 +1,140 @@
+//go:build integration
+
+package database
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
+
+	"herathsuperpos/backend/internal/httpapi"
+	"herathsuperpos/backend/migrations"
+)
+
+func TestMigrationLifecycle(t *testing.T) {
+	url := os.Getenv("SUPERPOS_TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("SUPERPOS_TEST_DATABASE_URL must point to the isolated superpos_test database")
+	}
+	config, err := pgx.ParseConfig(url)
+	if err != nil || config.Database != "superpos_test" {
+		t.Fatal("invalid configuration for the isolated superpos_test database")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+
+	var suffix [8]byte
+	if _, err := rand.Read(suffix[:]); err != nil {
+		t.Fatal(err)
+	}
+	schema := "m01_" + hex.EncodeToString(suffix[:])
+	admin := stdlib.OpenDB(*config)
+	defer admin.Close()
+	if _, err := admin.ExecContext(ctx, "CREATE SCHEMA "+schema); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		cleanup, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if _, err := admin.ExecContext(cleanup, "DROP SCHEMA "+schema+" CASCADE"); err != nil {
+			t.Errorf("drop disposable schema: %v", err)
+		}
+	}()
+	config.RuntimeParams["search_path"] = schema
+	db := stdlib.OpenDB(*config)
+	defer db.Close()
+
+	first, err := Migrate(ctx, db, migrations.Files)
+	if err != nil || len(first) != 1 {
+		t.Fatalf("fresh migration: applied %d, error %v", len(first), err)
+	}
+	repeat, err := Migrate(ctx, db, migrations.Files)
+	if err != nil || len(repeat) != 0 {
+		t.Fatalf("repeated migration: applied %d, error %v", len(repeat), err)
+	}
+	assertVersion := func(want int) {
+		t.Helper()
+		var version int
+		err := db.QueryRowContext(ctx, "SELECT max(version_id) FROM goose_db_version WHERE is_applied").Scan(&version)
+		if err != nil || version != want {
+			t.Fatalf("applied version: got %d, want %d, error %v", version, want, err)
+		}
+	}
+	assertTable := func(name string, want bool) {
+		t.Helper()
+		var exists bool
+		err := db.QueryRowContext(ctx, "SELECT to_regclass($1) IS NOT NULL", name).Scan(&exists)
+		if err != nil || exists != want {
+			t.Fatalf("table %s exists: got %t, want %t, error %v", name, exists, want, err)
+		}
+	}
+	assertVersion(1)
+
+	baseline, err := migrations.Files.ReadFile("00001_baseline.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := fstest.MapFS{
+		"00001_baseline.sql": {Data: baseline},
+		"00002_probe.sql":    {Data: []byte("-- +goose Up\nCREATE TABLE migration_probe (id integer PRIMARY KEY);\nINSERT INTO migration_probe VALUES (1), (1);\n")},
+	}
+	if _, err := Migrate(ctx, db, files); err == nil {
+		t.Fatal("duplicate primary key should fail migration")
+	}
+	assertTable("migration_probe", false)
+	assertVersion(1)
+
+	files["00002_probe.sql"].Data = []byte("-- +goose Up\nCREATE TABLE migration_probe (id integer PRIMARY KEY);\nINSERT INTO migration_probe VALUES (1);\n")
+	upgrade, err := Migrate(ctx, db, files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(2)
+	var id int
+	if err := db.QueryRowContext(ctx, "SELECT id FROM migration_probe").Scan(&id); err != nil || id != 1 {
+		t.Fatalf("upgrade read-back: got %d, error %v", id, err)
+	}
+	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
+}
+
+func TestReadinessAgainstPostgres(t *testing.T) {
+	url := os.Getenv("SUPERPOS_TEST_DATABASE_URL")
+	config, err := pgx.ParseConfig(url)
+	if url == "" || err != nil || config.Database != "superpos_test" {
+		t.Fatal("invalid configuration for the isolated superpos_test database")
+	}
+	check := func(databaseURL string, wantStatus int, wantBody string) {
+		t.Helper()
+		probe, err := Open(databaseURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer probe.Close()
+		response := httptest.NewRecorder()
+		httpapi.New(probe).ServeHTTP(response, httptest.NewRequest("GET", "/readyz", nil))
+		if response.Code != wantStatus || response.Body.String() != wantBody {
+			t.Fatalf("got %d %q, want %d %q", response.Code, response.Body, wantStatus, wantBody)
+		}
+	}
+	check(url, http.StatusOK, "{\"status\":\"ok\"}\n")
+
+	// Probe the real server using a missing database and ensure its diagnostic stays private.
+	config.Database = "superpos_m01_nonexistent"
+	unavailable := stdlib.OpenDB(*config)
+	defer unavailable.Close()
+	response := httptest.NewRecorder()
+	httpapi.New(unavailable).ServeHTTP(response, httptest.NewRequest("GET", "/readyz", nil))
+	if response.Code != http.StatusServiceUnavailable || response.Body.String() != "{\"status\":\"unavailable\"}\n" {
+		t.Fatalf("unexpected unavailable response: %d %q", response.Code, response.Body)
+	}
+	t.Log("real readiness and redacted connection failure verified")
+}
