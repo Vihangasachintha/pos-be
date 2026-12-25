@@ -164,7 +164,12 @@ func TestMigrationLifecycle(t *testing.T) {
 	SELECT '000105', 'Existing Product', brand_id, 'piece', 10 FROM old_brand`); err != nil {
 		t.Fatal(err)
 	}
-	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	m04Brand, err := migrations.Files.ReadFile("00005_brand_translations.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00005_brand_translations.sql"] = &fstest.MapFile{Data: m04Brand}
+	upgrade, err = database.Migrate(ctx, db, files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("brand translation upgrade: applied %d, error %v", len(upgrade), err)
 	}
@@ -175,9 +180,77 @@ func TestMigrationLifecycle(t *testing.T) {
 	) AND (SELECT count(*) FROM field_settings) = 170`).Scan(&valid); err != nil || !valid {
 		t.Fatalf("brand upgrade must preserve existing labels, links and switches: %t, %v", valid, err)
 	}
+	receiving, err := migrations.Files.ReadFile("00006_receiving.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00006_receiving.sql"] = &fstest.MapFile{Data: receiving}
+	upgrade, err = database.Migrate(ctx, db, files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("M04 to M05 upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(6)
+	for _, name := range []string{"stock_locations", "stock_receipts", "stock_batches", "stock_balances", "stock_movements"} {
+		assertTable(name, true)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT FROM products JOIN brands USING (brand_id) WHERE sku = '000105' AND brand_name = 'Existing Brand'
+	) AND (SELECT count(*) FROM stock_locations) = 1
+	AND EXISTS (SELECT FROM stock_locations WHERE storage_location_id = '00000000-0000-4000-8000-000000000001'
+		AND location_status = 'active')
+	AND NOT EXISTS (SELECT FROM stock_balances)
+	AND NOT EXISTS (SELECT FROM stock_movements)`).Scan(&valid); err != nil || !valid {
+		t.Fatalf("receiving upgrade must preserve catalogue and seed one location without opening facts: %t, %v", valid, err)
+	}
+	posting, err := migrations.Files.ReadFile("00007_receipt_posting.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00007_receipt_posting.sql"] = &fstest.MapFile{Data: posting}
+	upgrade, err = database.Migrate(ctx, db, files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("receipt posting upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(7)
+	assertTable("command_receipts", true)
+	assertTable("stock_availability", true)
+	if _, err := db.ExecContext(ctx, `INSERT INTO stock_locations (storage_location_id, storage_location_name, location_status)
+		VALUES ('00000000-0000-4000-8000-000000000002', 'Existing Room', 'inactive')`); err != nil {
+		t.Fatal(err)
+	}
+	locationNames, err := migrations.Files.ReadFile("00008_stock_location_translations.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00008_stock_location_translations.sql"] = &fstest.MapFile{Data: locationNames}
+	upgrade, err = database.Migrate(ctx, db, files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("location translation upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(8)
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT FROM stock_locations WHERE storage_location_id = '00000000-0000-4000-8000-000000000002'
+		AND storage_location_name = 'Existing Room' AND location_status = 'inactive'
+		AND storage_location_name_sinhala IS NULL AND storage_location_name_tamil IS NULL
+	)`).Scan(&valid); err != nil || !valid {
+		t.Fatalf("location translation upgrade must preserve existing names, IDs and status: %t, %v", valid, err)
+	}
+	const receiptID = "00000000-0000-4000-8000-000000000042"
+	if _, err := db.ExecContext(ctx, `INSERT INTO stock_receipts (stock_receipt_id, received_at) VALUES ($1, '2026-12-24T10:00:00+05:30')`, receiptID); err != nil {
+		t.Fatal(err)
+	}
+	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("receipt history index upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(9)
+	assertTable("stock_receipt_received_at_id_idx", true)
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT FROM stock_receipts WHERE stock_receipt_id = $1 AND received_at = '2026-12-24T10:00:00+05:30')`, receiptID).Scan(&valid); err != nil || !valid {
+		t.Fatalf("receipt history upgrade must preserve the posted receipt: %t, %v", valid, err)
+	}
 	repeat, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(repeat) != 0 {
-		t.Fatalf("repeated brand upgrade: applied %d, error %v", len(repeat), err)
+		t.Fatalf("repeated receiving upgrade: applied %d, error %v", len(repeat), err)
 	}
 	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
 }

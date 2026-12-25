@@ -88,7 +88,7 @@ try {
     try {
         $env:SUPERPOS_DATABASE_URL = "postgres://superpos_app:$runtimePassword@$address/superpos_dev?sslmode=disable"
         if (-not $env:SUPERPOS_APP_ORIGIN) {
-            $env:SUPERPOS_APP_ORIGIN = 'http://127.0.0.1:4200'
+            $env:SUPERPOS_APP_ORIGIN = 'http://localhost:4200'
             $env:SUPERPOS_ALLOW_LOCAL_HTTP = '1'
         }
         go run ./cmd/superpos serve

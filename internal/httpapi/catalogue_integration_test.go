@@ -14,6 +14,7 @@ import (
 
 	"herathsuperpos/backend/internal/catalogue"
 	"herathsuperpos/backend/internal/identity"
+	"herathsuperpos/backend/internal/inventory"
 	"herathsuperpos/backend/internal/settings"
 )
 
@@ -116,14 +117,7 @@ func TestCatalogueProducts(t *testing.T) {
 		t.Fatalf("hidden barcode was lost: %q, %v", storedBarcode, err)
 	}
 
-	// The isolated fixture supplies only the ledger shape needed to verify the movement guard.
-	if _, err := f.owner.Exec(`CREATE TABLE stock_movements (product_id uuid REFERENCES products);
-		GRANT SELECT ON stock_movements TO superpos_app`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := f.owner.Exec("INSERT INTO stock_movements VALUES ($1)", product.ID); err != nil {
-		t.Fatal(err)
-	}
+	stockReceiptFixture(t, f, product.ID, nil, inventory.DefaultLocationID)
 	call("GET", path, nil, 200, &masked)
 	if !masked.UnitLocked {
 		t.Fatal("product with a movement did not report its locked unit")

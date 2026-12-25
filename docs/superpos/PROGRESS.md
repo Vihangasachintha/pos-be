@@ -8,7 +8,7 @@ This register records observed verification and outstanding acceptance. Keep the
 | M02 | Accounts, session security and the V32 shell | Accepted | Owner confirmed M02 complete on 2026-12-24. P01–P02 and T01 passed locally in all three languages. [M02 run record](#m02-run-record--2026-12-24) |
 | M03 | Field settings, languages and suppliers | Verified | Local exit gate passed on 2026-12-24. [M03 run record](#m03-run-record--2026-12-24) |
 | M04 | Catalogue, product search and pricing | Accepted | Owner confirmed M04 complete on 2026-12-24 after the local exit gate passed. [M04 run record](#m04-run-record--2026-12-24) |
-| M05 | Locations, receipts and batch posting | Pending | — |
+| M05 | Locations, receipts and batch posting | Accepted | Owner confirmed M05 complete on 2026-12-25. T02, T03, T05 and T13 passed for the M05 scope. [Acceptance](#m05-owner-acceptance--2026-12-25) · [Completion evidence](#receipt-posting-completion--2026-12-25) |
 | M06 | Inventory, corrections, issue and return | Pending | — |
 | M07 | Atomic sale and payment API | Pending | — |
 | M08 | History, collections and refunds | Pending | — |
@@ -24,10 +24,10 @@ Follow the exact scenarios on plan pp. 47–48. Repeat the full set in M11. The 
 | ID | Scenario | Phase numbers | Result and evidence |
 | --- | --- | --- | --- |
 | T01 | Session revocation and language | 02 | Passed in English, Sinhala and Tamil. Saved preferences survived sign-in, former cookies returned HTTP 401, and Back exposed no cached profile. [API test](../../internal/httpapi/identity_integration_test.go) · [Browser test](../../../fe/test/browser/identity.spec.ts) |
-| T02 | Storage Location round trip | 03, 05, 10 | M03 portion passed. Two sessions disabled and restored the parent and inherited visibility, and preview showed linked controls. Receipt default and historical locations are due in M05. [API](../../internal/httpapi/administration_integration_test.go) · [Browser](../../../fe/test/browser/administration.spec.ts) |
-| T03 | Supplier history and classification | 03–05 | M03 and M04 portions passed. Phone search preserved leading zeros. Category rename preserved the product reference. Referenced deletion was blocked and a confirmed reassignment moved the product. Supplier deactivation preserved the preferred supplier reference and removed the supplier from new choices. Actual receipt history is due in M05. [M03 API](../../internal/httpapi/administration_integration_test.go) · [M04 API](../../internal/httpapi/catalogue_integration_test.go) · [M04 browser](../../../fe/test/browser/catalogue.spec.ts) |
+| T02 | Storage Location round trip | 03, 05, 10 | The M03 two-session checks passed. A new receipt used Main Store with Storage Location off. Restoring visibility showed both the default and the earlier receipt's original location. [Settings API](../../internal/httpapi/administration_integration_test.go) · [Receipt posting API](../../internal/httpapi/receipt_posting_integration_test.go) |
+| T03 | Supplier history and classification | 03–05 | Passed. Supplier deactivation preserved the actual supplier on the posted receipt and allowed its exact replay. A new receipt for the inactive supplier failed. Earlier supplier search and category checks also passed. [M04 API](../../internal/httpapi/catalogue_integration_test.go) · [Receipt posting API](../../internal/httpapi/receipt_posting_integration_test.go) |
 | T04 | Leading-zero barcode and immutable sale price | 04, 06, 08 | M04 portion passed. The API and browser preserved leading zeros and rejected duplicates. A new SKU showed zero stock. LKR 350.00 at 10% quoted LKR 315.00 and a later catalogue edit to 20% quoted LKR 280.00. Inventory and as-sold price verification remain assigned to their later phases. [API](../../internal/httpapi/catalogue_integration_test.go) · [Browser](../../../fe/test/browser/catalogue.spec.ts) |
-| T05 | Receipt replay and value | 05–06 | Pending |
+| T05 | Receipt replay and value | 05–06 | Passed the M05 posting checks. A replay and two concurrent identical submissions produced one result for the second receipt. PostgreSQL reconciled 15 units, LKR 1,300.00 carrying cost, and each balance against movements. P09 inventory filtering remains in M06. [Receipt posting API](../../internal/httpapi/receipt_posting_integration_test.go) |
 | T06 | Damage, disposal and stale count | 06 | Pending |
 | T07 | Final-unit race and lost response | 07 | Pending |
 | T08 | Split-payment search and totals | 07–08, 10 | Pending |
@@ -35,7 +35,7 @@ Follow the exact scenarios on plan pp. 47–48. Repeat the full set in M11. The 
 | T10 | Expense reminder resolution | 09–10 | Pending |
 | T11 | Worker restart at expiry | 09–10 | Pending |
 | T12 | Dashboard drill-downs and empty period | 10 | Pending |
-| T13 | Receipt rollback | 05 | Pending |
+| T13 | Receipt rollback | 05 | Passed. Injected failures before the first balance insert and after the first movement left no receipt, batch, balance, movement, audit or command row. The same key posted successfully after recovery. [Rollback API](../../internal/httpapi/receipt_posting_integration_test.go) |
 | T14 | Same key with different payload | 07 | Pending |
 | T15 | Interrupted split refund | 08 | Pending |
 | T16 | Concurrent final-unit credit | 08 | Pending |
@@ -163,6 +163,59 @@ The product editor previously refreshed its billing quote for unrelated form edi
 The requested extension to P05 adds two optional brand name columns for Sinhala and Tamil in migration 00005. The original name remains required and supplies the default. Brand search matches all three names, and the directory, product displays and brand pickers use the selected display language with the usual store fallback. The existing Brand Name switch governs all three names. The migration preserves existing names and product links. [Migration](../../migrations/00005_brand_translations.sql) · [Catalogue contract](../../contracts/catalogue.openapi.json)
 
 The race-enabled PostgreSQL suite verified the upgrade, translation search, duplicate rejection, clearing one translation and field visibility. All 11 Edge tests passed, including storing and displaying translated brands. Type generation, the 10 Node tests, the workbook check, the Angular type check and the production build passed. Applied migration 00005 to loopback development and restarted Go. The Angular proxy returned HTTP 200 from `/readyz` and served the bundle with both brand fields. [API tests](../../internal/httpapi/catalogue_integration_test.go) · [Browser tests](../../../fe/test/browser/catalogue.spec.ts)
+
+## M05 run record · 2026-12-25
+
+P08 location management and receipt history on Windows, based on backend `a3f7c4b` and frontend `4439190`. Read the root `AGENTS.md` in the supplied archive, the current backend and frontend guides, the shared project guide, the phase plan, this register, the decision register and the relevant Development Plan sections. Checked the workbook hash for the field mapping. Used synthetic records and disposable PostgreSQL 18.7. [Phase](Herath_SuperPOS_Phases.md#m05--locations-receipts-and-batch-posting) · [Workbook mapping](fields-reference.json)
+
+- Rechecked M04 from clean checkouts. M01 and M02 were accepted, M03 was verified and M04 was accepted. The fresh M04 database applied five migrations and zero on repeat. The Go race-enabled PostgreSQL suite and all 11 M04 Edge tests passed, including T01, T02, T03, T04, T17 and the applicable T18 scenarios. [M04 run record](#m04-run-record--2026-12-24)
+- Migration 00006 adds the five stock tables and seeds one permanent active location named Main Store. It enforces normalized unique location names, the occupied-location guard, supplier invoice uniqueness when present, batch and product agreement, unique balance buckets and movement arithmetic. It seeds no stock. The runtime may manage locations and read existing receipt facts. Location writes compare the stored row revision under lock and append a redacted audit entry. [Migration](../../migrations/00006_receiving.sql) · [Contract](../../contracts/receiving.openapi.json)
+- The shared Angular shell provides location management and a receipt detail route by ID. Location names share one stored value across English, Sinhala and Tamil. The Storage Location switch controls the directory and masks receipt location details. [Location page](../../../fe/src/app/stock-locations.html) · [Receipt detail](../../../fe/src/app/stock-receipt.html)
+
+| Check | Observed result and evidence |
+| --- | --- |
+| Go | Formatting, `go mod tidy -diff`, `go mod verify`, `go vet -tags=integration ./...`, `go test -race -count=1 ./...` and the executable build passed. [Go integration tests](../../internal/httpapi/inventory_integration_test.go) |
+| PostgreSQL | Goose applied six migrations on clean install and zero on repeat. `go test -race -v -count=1 -tags=integration ./...` passed on the final migration. Checks covered the M04 upgrade, default permanence, stale location revisions, occupied deactivation, active lookup and pagination, redacted audits, and historical supplier and location reads through the runtime role. The runtime's attempt to insert a receipt was denied. [Migration tests](../../internal/database/migration_integration_test.go) · [Location and receipt tests](../../internal/httpapi/inventory_integration_test.go) |
+| Contracts and frontend | `npm.cmd run generate:api -- --check`, `npm.cmd test` (12 tests), `npm.cmd run test:workbook`, `npm.cmd run typecheck` and `npm.cmd run build` passed. [Contract and locale tests](../../../fe/test/receiving.test.mjs) |
+| Edge | All 12 tests passed through the Angular proxy, Go and PostgreSQL. The first run sent a direct location visit to Account after sign-in. Adding the stock paths to the safe return list fixed that redirect. The location test retained one name through all three display languages and exercised creation, search, deactivation and visibility restoration. Both themes passed at 1440×800, 1366×768, 1024×768, 768×1024, 390×844 and 320×640. A visual review found cramped Tamil table columns at 320 px. The final rerun verified that the table scrolls within its region and that Pearl reflows at 200% text size and 320 CSS px. [Browser tests](../../../fe/test/browser/stock-locations.spec.ts) · [Graphite screenshot](../../../fe/test-results/m05-final/stock-locations-stock-loca-838d0-across-languages-and-themes/locations-graphite-ta-320.png) · [Pearl screenshot](../../../fe/test-results/m05-final/stock-locations-stock-loca-838d0-across-languages-and-themes/locations-pearl-ta-320.png) |
+
+### Receipt posting completion · 2026-12-25
+
+The owner approved `command_receipts` for M05 development. Migration 00007 enables atomic, replay-safe receipt posting and exposes saleable quantity and nearest eligible expiry to the catalogue. The receiving page supports multiple batches and verified openings. The product editor links to receiving with the saved SKU preselected. The browser saves an uncertain request for the signed-in administrator in the current tab so a reload can retry it. [Replay decision](M01_DECISIONS.md#m05-replay-decision--2026-12-25) · [Migration](../../migrations/00007_receipt_posting.sql) · [Receiving form](../../../fe/src/app/receive-stock.html)
+
+The PostgreSQL 18.7 integration suite passed with the race detector. Clean install applied seven migrations, repeat applied zero, and the upgrade preserved earlier catalogue records. The first integration run exposed an incorrect catalogue scan order. The passing rerun verified the fix. T02, T03, T05 and T13 covered key conflicts, a replay attempted by a different administrator, two identical concurrent submissions, and rollback before balance insertion and after the first movement. [Receipt posting tests](../../internal/httpapi/receipt_posting_integration_test.go)
+
+| Check | Observed result and evidence |
+| --- | --- |
+| Go | `gofmt -l`, `go mod tidy -diff`, `go mod verify`, `go vet -tags=integration ./...`, `go test -race -count=1 ./...`, the executable build, and `go test -race -v -count=1 -tags=integration ./...` passed. [Migration lifecycle](../../internal/database/migration_integration_test.go) |
+| Angular | `npm.cmd run generate:api -- --check`, all 12 Node tests, the workbook checksum, Angular type checking and the production build passed. [Contract and locale tests](../../../fe/test/receiving.test.mjs) |
+| Edge | All 13 tests passed through Angular, Go and PostgreSQL. The browser opened receiving from a saved product, preserved two batch rows through all three languages, and submitted both. The test discarded the first response after the server committed, reloaded the page, and confirmed that the original key and payload returned the same receipt with 15 units available. The final focused rerun captured both themes at 320 px. [Receiving browser test](../../../fe/test/browser/receiving.spec.ts) · [Graphite screenshot](../../../fe/test-results/m05-receiving-visual/receiving-product-handoff--cc70a-ceipt-response-after-reload/receive-graphite-ta-320.png) · [Pearl screenshot](../../../fe/test-results/m05-receiving-visual/receiving-product-handoff--cc70a-ceipt-response-after-reload/receive-pearl-ta-320.png) |
+
+Production receiving and import policy decisions and independent fluent review of Sinhala and Tamil remain open.
+
+### Local sign-in follow-up · 2026-12-25
+
+The API on port 8080 expected the numeric loopback origin and rejected sign-in requests from the Angular page at `http://localhost:4200`. The development launcher now defaults to the localhost origin. Applied migration 00007 to the existing loopback `superpos_dev` database and restarted the API. The localhost proxy returned HTTP 200 for the sign-in page and readiness. A sign-in probe with invalid credentials reached credential validation, and an unrelated origin remained forbidden. [Backend launcher](../../start-backend.ps1)
+
+### Storage location translations · 2026-12-25
+
+Migration 00008 preserves existing names as English, adds Sinhala and Tamil names and keeps the same location IDs. Administrators can enter all three names while the interface is in English. The directory, receiving picker and receipt detail use the selected translation when available. Integration tests covered the upgrade, translation search and field visibility. All 13 Edge tests, the Go suites, the frontend contract checks and the Angular build passed. Applied migration 00008 to the loopback development database and restarted the API. The localhost page and readiness probe returned HTTP 200. [Decision](M01_DECISIONS.md#storage-location-translations--2026-12-25) · [Browser test](../../../fe/test/browser/stock-locations.spec.ts)
+
+### Receiving layout and validation follow-up · 2026-12-25
+
+The receiving form places receipt details above batch cards and groups product, quantity and unit cost on one row when space allows. Validation displays the reason at the affected field and focuses the matching batch input. The supplier's printed bill date can be later than physical arrival. Actual arrival still needs to be now or earlier in Colombo, and the existing expiry policy still applies.
+
+The race-enabled PostgreSQL suite verified storage of a later bill date and rejection of invalid calendar dates. All 13 Edge tests passed. The receiving regression checked the first batch at 1045 × 611, mobile layouts, draft preservation, client-side arrival and expiry errors, a server error on the second batch and the original lost-response recovery. Contract generation, the Node tests, workbook check, type checking and the Angular build passed. Restarted the localhost API and verified that the updated bundle is served. [Receipt tests](../../internal/httpapi/receipt_posting_integration_test.go) · [Edge test](../../../fe/test/browser/receiving.spec.ts) · [Receiving screenshot](../../../fe/test-results/receiving-usability/receiving-product-handoff--cc70a-ceipt-response-after-reload/receive-english-1045.png)
+
+### Receipt history directory · 2026-12-25
+
+The signed-in sidebar opens Receipt history at `/inventory/receipts`. The page lists posted deliveries and opening stock in descending Colombo arrival order. It supports searching by receipt ID, visible supplier name or visible invoice number, and opens each receipt's batch details. Migration 00009 adds the history sort index and preserves existing receipt records.
+
+The race-enabled PostgreSQL suite verified migration from version 8, stable pagination across equal arrival times, opening receipts, authentication, and field masking in results and search. All 13 Edge tests passed, with receipt search and drill-down exercised in the receiving test. The frontend contract and locale tests, workbook check, type checking and Angular production build passed. Applied migration 00009 to the loopback development database and restarted the API. Both existing receipts remained in the database and the history page responded at localhost. [History API tests](../../internal/httpapi/inventory_integration_test.go) · [Edge test](../../../fe/test/browser/receiving.spec.ts)
+
+### M05 owner acceptance · 2026-12-25
+
+The owner confirmed M05 complete after verification of storage locations, atomic batch posting and searchable receipt history. The final Edge rerun passed all 13 tests, including sign-in from a direct Receipt history link, exact quantity and cost display, and product details that fit without scrolling at 1440 × 800 and 1045 × 611. Angular type checking and the production build passed. M06 remains pending. [Receipt browser test](../../../fe/test/browser/receiving.spec.ts) · [Catalogue browser test](../../../fe/test/browser/catalogue.spec.ts)
 
 ## Run record template
 

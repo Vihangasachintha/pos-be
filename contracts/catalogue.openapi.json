@@ -3,7 +3,7 @@
   "info": {
     "title": "Herath SuperPOS Catalogue API",
     "version": "1.0.0",
-    "description": "Revisioned M04 catalogue operations. Writes require the application origin. Catalogue stock is zero before inventory posting is available."
+    "description": "Revisioned catalogue operations. Writes require the application origin. Available stock and nearest expiry reflect eligible posted lots."
   },
   "security": [
     {

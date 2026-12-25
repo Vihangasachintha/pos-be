@@ -21,6 +21,7 @@ import (
 	"herathsuperpos/backend/internal/catalogue"
 	"herathsuperpos/backend/internal/database"
 	"herathsuperpos/backend/internal/identity"
+	"herathsuperpos/backend/internal/inventory"
 )
 
 type identityRoutes struct {
@@ -58,6 +59,7 @@ func NewWithCatalogueImages(db *sql.DB, service *identity.Service, origin, image
 	mux.HandleFunc("PATCH /api/v1/me", api.route(api.updateProfile))
 	registerAdministration(mux, db, api)
 	registerCatalogue(mux, db, api, catalogue.ImageStore{Directory: imageDirectory})
+	registerInventory(mux, db, api)
 	return mux
 }
 
@@ -243,6 +245,7 @@ type errorBody struct {
 	Code      string `json:"code"`
 	RequestID string `json:"request_id"`
 	Field     string `json:"field,omitempty"`
+	RowIndex  *int   `json:"row_index,omitempty"`
 }
 
 func writeIdentityError(w http.ResponseWriter, id string, err error) {
@@ -252,6 +255,10 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 	var invalid database.InvalidField
 	var hidden database.HiddenField
 	var duplicate catalogue.DuplicateField
+	var receiptRow inventory.ReceiptRowError
+	if errors.As(err, &receiptRow) {
+		body.RowIndex = &receiptRow.Index
+	}
 	switch {
 	case errors.Is(err, errRequest):
 		status, body.Code = http.StatusBadRequest, "invalid_request"
@@ -280,6 +287,20 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 		status, body.Code = http.StatusConflict, "classification_referenced"
 	case errors.Is(err, catalogue.ErrUnitLocked):
 		status, body.Code, body.Field = http.StatusConflict, "product_unit_locked", "unit_of_measure"
+	case errors.Is(err, inventory.ErrDuplicateLocation):
+		status, body.Code, body.Field = http.StatusConflict, "duplicate_stock_location", "storage_location"
+	case errors.Is(err, inventory.ErrDefaultLocation):
+		status, body.Code, body.Field = http.StatusConflict, "default_location_required", "location_status"
+	case errors.Is(err, inventory.ErrOccupiedLocation):
+		status, body.Code, body.Field = http.StatusConflict, "stock_location_occupied", "location_status"
+	case errors.Is(err, inventory.ErrReceiptKey):
+		status, body.Code = http.StatusConflict, "stock_receipt_key_conflict"
+	case errors.Is(err, inventory.ErrSupplierInvoice):
+		status, body.Code, body.Field = http.StatusConflict, "duplicate_supplier_invoice", "supplier_invoice_number"
+	case errors.Is(err, inventory.ErrOpeningAfterStock):
+		status, body.Code, body.Field = http.StatusConflict, "opening_stock_exists", "product_name"
+	case errors.Is(err, inventory.ErrExpiredReceiptLot):
+		status, body.Code, body.Field = http.StatusUnprocessableEntity, "expired_receipt_lot", "expiry_date"
 	case errors.Is(err, database.ErrNotFound):
 		status, body.Code = http.StatusNotFound, "not_found"
 	default:

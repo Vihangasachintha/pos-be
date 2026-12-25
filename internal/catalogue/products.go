@@ -177,15 +177,14 @@ func (p Product) visible(v settings.Visibility) (Product, error) {
 	if v.Enabled("product_name") {
 		p.Name = labelsOf(p.English, p.Sinhala, p.Tamil)
 	}
-	if v.Enabled("available_stock") {
-		p.Available = new("0.000000")
+	if !v.Enabled("available_stock") {
+		p.Available = nil
 	}
-	if v.Enabled("stock_status") {
-		status := "out"
-		if *p.Status == "inactive" {
-			status = "inactive"
-		}
-		p.StockStatus = &status
+	if !v.Enabled("stock_status") {
+		p.StockStatus = nil
+	}
+	if !v.Enabled("nearest_expiry_date") {
+		p.NearestExpiry = nil
 	}
 	if !v.Enabled("category") {
 		p.Category = nil
@@ -226,6 +225,22 @@ const productJoins = ` FROM products p LEFT JOIN categories c ON c.category_id =
 	LEFT JOIN brands b ON b.brand_id = p.brand_id`
 const productLabels = `, c.category_name_english, c.category_name_sinhala, c.category_name_tamil,
 	b.brand_name, b.brand_name_sinhala, b.brand_name_tamil`
+const stockJoin = ` LEFT JOIN stock_availability a ON a.product_id = p.product_id`
+const stockStatus = `CASE WHEN p.product_status = 'inactive' THEN 'inactive'
+	WHEN a.quantity IS NULL THEN 'out' WHEN a.quantity <= p.minimum_stock_quantity THEN 'low' ELSE 'in_stock' END`
+const stockColumns = `coalesce(a.quantity, 0.000000)::text, ` + stockStatus + `, to_char(a.nearest_expiry, 'YYYY-MM-DD')`
+
+type productStock struct {
+	available, status, expiry *string
+}
+
+func (stock *productStock) scanTargets() []any {
+	return []any{&stock.available, &stock.status, &stock.expiry}
+}
+
+func (stock productStock) apply(p *Product) {
+	p.Available, p.StockStatus, p.NearestExpiry = stock.available, stock.status, stock.expiry
+}
 
 func scanProduct(row scanner, withLabels bool, extra ...any) (Product, error) {
 	var p Product
@@ -262,11 +277,14 @@ func (c Catalogue) Product(ctx context.Context, id string) (Product, error) {
 	}
 	defer tx.Rollback()
 	var locked bool
+	var stock productStock
 	p, err := scanProduct(tx.QueryRowContext(ctx, "SELECT "+productSelect+productLabels+
-		", catalogue_unit_locked(p.product_id)"+productJoins+" WHERE p.product_id = $1", id), true, &locked)
+		", "+stockColumns+", catalogue_unit_locked(p.product_id)"+productJoins+stockJoin+" WHERE p.product_id = $1", id),
+		true, append(stock.scanTargets(), &locked)...)
 	if err != nil {
 		return Product{}, err
 	}
+	stock.apply(&p)
 	p.UnitLocked = locked
 	out, err := p.visible(v)
 	if err != nil {
@@ -315,16 +333,16 @@ func (c Catalogue) Products(ctx context.Context, f ProductFilter) (ProductPage, 
 		 strpos(lower(p.product_name_sinhala), lower($1)) > 0 OR
 		 strpos(lower(p.product_name_tamil), lower($1)) > 0)))
 		AND ($5 = '' OR p.product_status = $5)
-		AND ($6 = '' OR (CASE WHEN p.product_status = 'inactive' THEN 'inactive' ELSE 'out' END) = $6)
+		AND ($6 = '' OR (` + stockStatus + `) = $6)
 		AND (nullif($7, '')::uuid IS NULL OR p.category_id = nullif($7, '')::uuid)
 		AND (nullif($8, '')::uuid IS NULL OR p.brand_id = nullif($8, '')::uuid)`
 	args := []any{q, sku, barcode, names, f.Status, f.StockStatus, f.Category, f.Brand}
 	out := ProductPage{Items: []Product{}}
-	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM products p"+where, args...).Scan(&out.Total); err != nil {
+	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM products p"+stockJoin+where, args...).Scan(&out.Total); err != nil {
 		return out, err
 	}
 	rank, cursor, _ := strings.Cut(f.Cursor, ":")
-	rows, err := tx.QueryContext(ctx, "SELECT "+productSelect+productLabels+", "+exact+productJoins+where+
+	rows, err := tx.QueryContext(ctx, "SELECT "+productSelect+productLabels+", "+stockColumns+", "+exact+productJoins+stockJoin+where+
 		" AND (nullif($10, '')::uuid IS NULL OR ("+exact+", p.product_id) > ($9, nullif($10, '')::uuid))"+
 		" ORDER BY "+exact+", p.product_id LIMIT $11", append(args, rank, cursor, f.Limit+1)...)
 	if err != nil {
@@ -333,7 +351,8 @@ func (c Catalogue) Products(ctx context.Context, f ProductFilter) (ProductPage, 
 	defer rows.Close()
 	var last string
 	for rows.Next() {
-		p, err := scanProduct(rows, true, &rank)
+		var stock productStock
+		p, err := scanProduct(rows, true, append(stock.scanTargets(), &rank)...)
 		if err != nil {
 			return out, err
 		}
@@ -342,6 +361,7 @@ func (c Catalogue) Products(ctx context.Context, f ProductFilter) (ProductPage, 
 			break
 		}
 		last = rank + ":" + p.ID
+		stock.apply(&p)
 		item, err := p.visible(v)
 		if err != nil {
 			return out, err
@@ -456,14 +476,16 @@ func (c Catalogue) SaveProduct(ctx context.Context, actor, requestID, id, revisi
 	if err := database.Audit(ctx, tx, requestID, action, &actor, "product", &id, fields...); err != nil {
 		return Product{}, err
 	}
+	var stock productStock
+	var locked bool
 	saved, err := scanProduct(tx.QueryRowContext(ctx, "SELECT "+productSelect+productLabels+
-		productJoins+" WHERE p.product_id = $1", id), true)
+		", "+stockColumns+", catalogue_unit_locked(p.product_id)"+productJoins+stockJoin+" WHERE p.product_id = $1", id),
+		true, append(stock.scanTargets(), &locked)...)
 	if err != nil {
 		return Product{}, err
 	}
-	if err := tx.QueryRowContext(ctx, "SELECT catalogue_unit_locked($1)", id).Scan(&saved.UnitLocked); err != nil {
-		return Product{}, err
-	}
+	stock.apply(&saved)
+	saved.UnitLocked = locked
 	out, err := saved.visible(v)
 	if err != nil {
 		return Product{}, err

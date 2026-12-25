@@ -35,7 +35,7 @@ For the local development account, run `.\dev\seed-admin.ps1` from `be` and ente
 
 For controlled maintenance on an authorized service host, set `SUPERPOS_MIGRATION_URL` through the secret manager and call the same binary commands directly. Supply a passphrase of 15–256 characters as one UTF-8 line on standard input for `bootstrap USERNAME FULL_NAME` and `admin-add USERNAME FULL_NAME`. `admin-status USERNAME STATUS` requires no password input. Use an approved secret input mechanism for automated provisioning.
 
-The local helper configures the browser origin as `http://127.0.0.1:4200`. Direct `serve` requires `SUPERPOS_APP_ORIGIN`. Set it to the exact HTTPS application origin in deployed environments, for example `https://pos.example.invalid`. Terminate TLS at a trusted reverse proxy, route `/api/` to Go and keep the Go listener and PostgreSQL private. For local development only, `SUPERPOS_ALLOW_LOCAL_HTTP=1` permits a loopback HTTP origin and requires a loopback Go listener. `SUPERPOS_SESSION_TTL` defaults to `8h` and accepts durations from `1m` through `24h`.
+The local helper configures the browser origin as `http://localhost:4200`. To use another loopback browser origin, set `SUPERPOS_APP_ORIGIN` to that exact URL and set `SUPERPOS_ALLOW_LOCAL_HTTP=1` before starting the backend. Direct `serve` requires `SUPERPOS_APP_ORIGIN`. Set it to the exact HTTPS application origin in deployed environments, for example `https://pos.example.invalid`. Terminate TLS at a trusted reverse proxy, route `/api/` to Go and keep the Go listener and PostgreSQL private. The local HTTP option requires a loopback Go listener. `SUPERPOS_SESSION_TTL` defaults to `8h` and accepts durations from `1m` through `24h`.
 
 Apply migrations as the database owner with the existing `superpos_app` runtime role provisioned. The runtime role may append audit evidence. Read audits through a separate restricted operator connection. The deployed session lifetime, audit retention and recovery ownership require production acceptance.
 
@@ -49,13 +49,25 @@ Deactivate a supplier to remove it from new purchase choices while keeping its d
 
 ## Catalogue and product images
 
-Apply migrations through 00005 before serving the catalogue. The [catalogue contract](contracts/catalogue.openapi.json) defines category and brand directories, a reassignment preview, product search and editing, server price previews and protected image reads. Category and brand deletion returns HTTP 409 while products reference the entry. Preview reassignment again after a classification or affected membership changes.
+Apply the current migrations before serving the API. The [catalogue contract](contracts/catalogue.openapi.json) defines category and brand directories, a reassignment preview, product search and editing, server price previews and protected image reads. Category and brand deletion returns HTTP 409 while products reference the entry. Preview reassignment again after a classification or affected membership changes.
 
 Brands keep their required default name and can have optional Sinhala and Tamil names. Directory search matches all three names. The existing Brand Name field switch controls all three. An empty string clears an optional translation.
 
 Product codes are text. Products start with zero available stock and have no expiry until inventory records exist. Catalogue edits use the current revision and accept Piece, Kilogram or Litre. Minimum stock accepts whole pieces or up to six decimal places for kg and litres. The LKR billing preview applies the offer to the list price and rounds half-up to cents. The first stock movement freezes the base unit. Future ledger writers must lock the product row before validating its unit and inserting movements.
 
 Set `SUPERPOS_PRODUCT_IMAGE_DIR` to a persistent service-owned, backed-up directory. The local default is `.data/product-images` relative to the Go working directory. The API accepts JPEG and PNG up to 2 MiB and 2048 pixels per side, re-encodes them to PNG and serves the current image through the authenticated product route. If a reverse proxy caps body size, allow 3 MiB for catalogue JSON uploads. Include the image directory with the PostgreSQL backup and restore both to the same target instance. Retain replaced files for the lifetime of database backups that can reference them. For a consistent backup, take the image copy after the database snapshot while the image store is append-only.
+
+## Stock locations and receipt history
+
+Migration 00006 adds the five stock tables and seeds the permanent **Main Store** location without adding any stock. Manage locations at `/inventory/locations`. Migration 00008 preserves existing names as English and adds Sinhala and Tamil names on the same location record. A location needs at least one name. A save compares the last observed record revision and returns a conflict if the location changed. Locations holding stock and the permanent default must stay active. The Storage Location switch hides the directory and masks location details on receipt reads.
+
+Migration 00007 adds durable command results and enables receipt posting. Use **Receive stock** or open a saved product and choose **Receive stock** to preselect it. For a supplier delivery, choose its actual supplier and enter the bill reference and date when available. The bill date comes from the supplier's invoice and may be later than arrival. Enter the actual arrival date and time in Colombo. Each batch has an exact decimal quantity and cost. Expiry dates on or before today in Colombo are rejected. If Storage Location is off, new batches use Main Store.
+
+Use **Opening stock** for a verified count before a SKU has stock movements. Enter the supporting count reference and record each batch and condition separately. Approval of a live import and its cutoff follows the evidence and reconciliation process in the decision record. [Decision record](docs/superpos/M01_DECISIONS.md)
+
+Open **Receipt history** at `/inventory/receipts` to see posted supplier deliveries and opening stock, ordered by arrival time with the newest first. Search by receipt ID, visible supplier name or visible supplier invoice number. Select a receipt ID to view its batches. Migration 00009 indexes the history order on existing receipt records.
+
+The [receiving contract](contracts/receiving.openapi.json) defines location operations, receipt posting, receipt history and receipt details. Supply a UUID in `Idempotency-Key` for each new receipt. Retrying the same submission with the same administrator and key returns the original receipt ID. If the browser loses the response, use **Retry receipt** to confirm the committed result with the saved request. PostgreSQL commits the receipt, batches, balances, movements, audit and command result together.
 
 ## Verification
 
@@ -72,7 +84,7 @@ go test -v -count=1 -tags=integration ./...
 go build -o bin/superpos.exe ./cmd/superpos
 ```
 
-The integration tests create disposable schemas in `superpos_test` and use temporary image storage. They exercise clean install, repeat, rollback, forward upgrades, and the identity, administration and catalogue APIs using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
+The integration tests create disposable schemas in `superpos_test` and use temporary image storage. They exercise clean install, repeat, rollback, forward upgrades, and the identity, administration, catalogue and inventory APIs using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
 
 ## Integration with the frontend
 
