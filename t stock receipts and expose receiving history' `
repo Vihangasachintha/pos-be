@@ -1,0 +1,24 @@
+ AGENTS.md                                          |    2 [32m+[m[31m-[m
+ README.md                                          |   18 [32m+[m[31m-[m
+ contracts/catalogue.openapi.json                   |    2 [32m+[m[31m-[m
+ contracts/receiving.openapi.json                   | 1863 [32m++++++++++++++++++++[m
+ docs/superpos/Herath_SuperPOS_Phases.md            |    2 [32m+[m[31m-[m
+ docs/superpos/M01_DECISIONS.md                     |   12 [32m+[m[31m-[m
+ docs/superpos/PROGRESS.md                          |   63 [32m+[m[31m-[m
+ internal/catalogue/products.go                     |   56 [32m+[m[31m-[m
+ internal/database/migration_integration_test.go    |   77 [32m+[m[31m-[m
+ internal/httpapi/catalogue_integration_test.go     |   10 [32m+[m[31m-[m
+ internal/httpapi/identity.go                       |   21 [32m+[m
+ internal/httpapi/identity_integration_test.go      |    2 [32m+[m[31m-[m
+ internal/httpapi/inventory.go                      |  186 [32m++[m
+ internal/httpapi/inventory_integration_test.go     |  266 [32m+++[m
+ .../httpapi/receipt_posting_integration_test.go    |  280 [32m+++[m
+ internal/inventory/locations.go                    |  259 [32m+++[m
+ internal/inventory/post_receipt.go                 |  392 [32m++++[m
+ internal/inventory/receipts.go                     |  200 [32m+++[m
+ migrations/00006_receiving.sql                     |  131 [32m++[m
+ migrations/00007_receipt_posting.sql               |   24 [32m+[m
+ migrations/00008_stock_location_translations.sql   |   19 [32m+[m
+ migrations/00009_receipt_history.sql               |    2 [32m+[m
+ start-backend.ps1                                  |    2 [32m+[m[31m-[m
+ 23 files changed, 3848 insertions(+), 41 deletions(-)
