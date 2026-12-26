@@ -27,6 +27,11 @@ func registerInventory(mux *http.ServeMux, db *sql.DB, auth identityRoutes) {
 	handle("GET /api/v1/stock-receipts", api.listReceipts)
 	handle("POST /api/v1/stock-receipts", api.postReceipt)
 	handle("GET /api/v1/stock-receipts/{id}", api.getReceipt)
+	handle("GET /api/v1/inventory", api.overview)
+	handle("GET /api/v1/inventory/{id}", api.overview)
+	handle("GET /api/v1/stock-movements", api.movements)
+	handle("POST /api/v1/stock-adjustments/preview", api.adjustment)
+	handle("POST /api/v1/stock-adjustments", api.adjustment)
 }
 
 func (api inventoryRoutes) listLocations(w http.ResponseWriter, r *http.Request, _, _ string) error {

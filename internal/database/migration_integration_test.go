@@ -239,7 +239,12 @@ func TestMigrationLifecycle(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `INSERT INTO stock_receipts (stock_receipt_id, received_at) VALUES ($1, '2026-12-24T10:00:00+05:30')`, receiptID); err != nil {
 		t.Fatal(err)
 	}
-	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	history, err := migrations.Files.ReadFile("00009_receipt_history.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00009_receipt_history.sql"] = &fstest.MapFile{Data: history}
+	upgrade, err = database.Migrate(ctx, db, files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("receipt history index upgrade: applied %d, error %v", len(upgrade), err)
 	}
@@ -248,6 +253,12 @@ func TestMigrationLifecycle(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT FROM stock_receipts WHERE stock_receipt_id = $1 AND received_at = '2026-12-24T10:00:00+05:30')`, receiptID).Scan(&valid); err != nil || !valid {
 		t.Fatalf("receipt history upgrade must preserve the posted receipt: %t, %v", valid, err)
 	}
+	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("stock controls upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(10)
+	assertTable("stock_movement_time_idx", true)
 	repeat, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(repeat) != 0 {
 		t.Fatalf("repeated receiving upgrade: applied %d, error %v", len(repeat), err)

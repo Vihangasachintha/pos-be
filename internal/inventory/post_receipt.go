@@ -187,28 +187,16 @@ func (s Service) postReceipt(ctx context.Context, actor, trace, key, digest stri
 		return out, false, err
 	}
 	defer tx.Rollback()
-	err = tx.QueryRowContext(ctx, `INSERT INTO command_receipts (operation, request_key, actor_id, request_digest)
-		VALUES ($1, $2, $3, $4) ON CONFLICT (operation, request_key) DO NOTHING RETURNING result_id`,
-		receiptOperation, key, actor, digest).Scan(&out.ID)
-	if errors.Is(err, sql.ErrNoRows) {
-		var savedActor, savedDigest string
-		var complete bool
-		err = tx.QueryRowContext(ctx, `SELECT actor_id, request_digest, result_id, completed_at IS NOT NULL
-			FROM command_receipts WHERE operation = $1 AND request_key = $2`, receiptOperation, key).
-			Scan(&savedActor, &savedDigest, &out.ID, &complete)
-		if err != nil {
-			return out, false, err
-		}
-		if savedActor != actor || savedDigest != digest {
-			return out, false, ErrReceiptKey
-		}
-		if !complete {
-			return out, false, errors.New("incomplete stock receipt command")
-		}
-		return out, true, tx.Commit()
+	id, replay, err := claimStockCommand(ctx, tx, receiptOperation, key, actor, digest)
+	if errors.Is(err, errStockCommandKey) {
+		return out, false, ErrReceiptKey
 	}
 	if err != nil {
 		return out, false, err
+	}
+	out.ID = id
+	if replay {
+		return out, true, tx.Commit()
 	}
 	if err := settings.LockConfiguration(ctx, tx, false); err != nil {
 		return out, false, err
@@ -244,9 +232,7 @@ func (s Service) postReceipt(ctx context.Context, actor, trace, key, digest stri
 	if err := database.Audit(ctx, tx, trace, action, &actor, "stock_receipt", &out.ID); err != nil {
 		return out, false, err
 	}
-	err = database.ExpectOne(tx.ExecContext(ctx, `UPDATE command_receipts SET completed_at = clock_timestamp()
-		WHERE operation = $1 AND request_key = $2 AND completed_at IS NULL`, receiptOperation, key))
-	if err != nil {
+	if err := finishStockCommand(ctx, tx, receiptOperation, key); err != nil {
 		return out, false, err
 	}
 	return out, false, tx.Commit()

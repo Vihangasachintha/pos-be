@@ -242,10 +242,11 @@ func parseObject(body io.Reader, allowed ...string) (map[string]json.RawMessage,
 }
 
 type errorBody struct {
-	Code      string `json:"code"`
-	RequestID string `json:"request_id"`
-	Field     string `json:"field,omitempty"`
-	RowIndex  *int   `json:"row_index,omitempty"`
+	Code            string `json:"code"`
+	RequestID       string `json:"request_id"`
+	Field           string `json:"field,omitempty"`
+	RowIndex        *int   `json:"row_index,omitempty"`
+	CurrentQuantity string `json:"current_quantity,omitempty"`
 }
 
 func writeIdentityError(w http.ResponseWriter, id string, err error) {
@@ -256,6 +257,7 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 	var hidden database.HiddenField
 	var duplicate catalogue.DuplicateField
 	var receiptRow inventory.ReceiptRowError
+	var staleStock inventory.StaleQuantity
 	if errors.As(err, &receiptRow) {
 		body.RowIndex = &receiptRow.Index
 	}
@@ -279,6 +281,14 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 		status, body.Code, body.Field = http.StatusUnprocessableEntity, "field_hidden", string(hidden)
 	case errors.Is(err, database.ErrStale):
 		status, body.Code = http.StatusConflict, "stale_revision"
+	case errors.As(err, &staleStock):
+		status, body.Code, body.CurrentQuantity = http.StatusConflict, "stale_stock_quantity", staleStock.Current
+	case errors.Is(err, inventory.ErrLocationRequired):
+		status, body.Code = http.StatusConflict, "stock_location_required"
+	case errors.Is(err, inventory.ErrInsufficientStock):
+		status, body.Code = http.StatusConflict, "insufficient_stock"
+	case errors.Is(err, inventory.ErrLedgerConflict):
+		status, body.Code = http.StatusConflict, "stock_movement_conflict"
 	case errors.Is(err, catalogue.ErrDuplicate):
 		status, body.Code = http.StatusConflict, "possible_duplicate"
 	case errors.As(err, &duplicate):
@@ -295,6 +305,8 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 		status, body.Code, body.Field = http.StatusConflict, "stock_location_occupied", "location_status"
 	case errors.Is(err, inventory.ErrReceiptKey):
 		status, body.Code = http.StatusConflict, "stock_receipt_key_conflict"
+	case errors.Is(err, inventory.ErrAdjustmentKey):
+		status, body.Code = http.StatusConflict, "stock_adjustment_key_conflict"
 	case errors.Is(err, inventory.ErrSupplierInvoice):
 		status, body.Code, body.Field = http.StatusConflict, "duplicate_supplier_invoice", "supplier_invoice_number"
 	case errors.Is(err, inventory.ErrOpeningAfterStock):
