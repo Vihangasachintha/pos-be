@@ -187,8 +187,8 @@ func (s Service) postReceipt(ctx context.Context, actor, trace, key, digest stri
 		return out, false, err
 	}
 	defer tx.Rollback()
-	id, replay, err := claimStockCommand(ctx, tx, receiptOperation, key, actor, digest)
-	if errors.Is(err, errStockCommandKey) {
+	id, replay, err := database.ClaimCommand(ctx, tx, receiptOperation, key, actor, digest)
+	if errors.Is(err, database.ErrCommandKey) {
 		return out, false, ErrReceiptKey
 	}
 	if err != nil {

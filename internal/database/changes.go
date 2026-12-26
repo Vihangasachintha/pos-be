@@ -45,6 +45,33 @@ func ExpectOne(result sql.Result, err error) error {
 
 var ErrStale = errors.New("stale revision")
 var ErrNotFound = errors.New("record not found")
+var ErrCommandKey = errors.New("command key conflict")
+
+// ClaimCommand serializes duplicate keys inside the caller's transaction.
+// A rollback releases the claim along with the operation's other effects.
+func ClaimCommand(ctx context.Context, tx *sql.Tx, operation, key, actor, digest string) (id string, replay bool, err error) {
+	err = tx.QueryRowContext(ctx, `INSERT INTO command_receipts (operation, request_key, actor_id, request_digest)
+		VALUES ($1,$2,$3,$4) ON CONFLICT (operation, request_key) DO NOTHING RETURNING result_id`,
+		operation, key, actor, digest).Scan(&id)
+	if !errors.Is(err, sql.ErrNoRows) {
+		return id, false, err
+	}
+	var savedActor, savedDigest string
+	var complete bool
+	err = tx.QueryRowContext(ctx, `SELECT actor_id,request_digest,result_id,completed_at IS NOT NULL
+		FROM command_receipts WHERE operation = $1 AND request_key = $2`, operation, key).
+		Scan(&savedActor, &savedDigest, &id, &complete)
+	if err != nil {
+		return "", false, err
+	}
+	if savedActor != actor || savedDigest != digest {
+		return "", false, ErrCommandKey
+	}
+	if !complete {
+		return "", false, errors.New("incomplete command receipt")
+	}
+	return id, true, nil
+}
 
 type InvalidField string
 

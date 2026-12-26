@@ -36,6 +36,10 @@ type identityFixture struct {
 }
 
 func testIdentity(t *testing.T) identityFixture {
+	return testIdentityWithSales(t, nil)
+}
+
+func testIdentityWithSales(t *testing.T, legacy map[int64]string) identityFixture {
 	t.Helper()
 	config, err := pgx.ParseConfig(os.Getenv("SUPERPOS_TEST_DATABASE_URL"))
 	if err != nil || config.Database != "superpos_test" {
@@ -62,7 +66,7 @@ func testIdentity(t *testing.T) identityFixture {
 	owner := stdlib.OpenDB(*config)
 	t.Cleanup(func() { owner.Close() })
 	applied, err := database.Migrate(ctx, owner, migrations.Files)
-	if err != nil || len(applied) != 10 {
+	if err != nil || len(applied) != 11 {
 		t.Fatalf("fresh migration: applied %d versions, error %v", len(applied), err)
 	}
 
@@ -71,7 +75,13 @@ func testIdentity(t *testing.T) identityFixture {
 		return err
 	}))
 	t.Cleanup(func() { runtime.Close() })
-	server := httptest.NewTLSServer(httpapi.NewWithCatalogueImages(runtime, identity.New(runtime, time.Hour), testOrigin, t.TempDir()))
+	var handler http.Handler
+	if legacy == nil {
+		handler = httpapi.NewWithCatalogueImages(runtime, identity.New(runtime, time.Hour), testOrigin, t.TempDir())
+	} else {
+		handler = httpapi.NewWithSales(runtime, identity.New(runtime, time.Hour), testOrigin, t.TempDir(), legacy)
+	}
+	server := httptest.NewTLSServer(handler)
 	t.Cleanup(server.Close)
 	return identityFixture{owner: owner, runtime: runtime, server: server}
 }

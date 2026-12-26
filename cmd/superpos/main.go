@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -11,12 +12,14 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"time"
 
 	"herathsuperpos/backend/internal/database"
 	"herathsuperpos/backend/internal/httpapi"
 	"herathsuperpos/backend/internal/identity"
+	"herathsuperpos/backend/internal/sales"
 	"herathsuperpos/backend/migrations"
 )
 
@@ -138,9 +141,22 @@ func serveHTTP(ctx context.Context, address, origin string, lifetime time.Durati
 	if imageDirectory == "" {
 		imageDirectory = ".data/product-images"
 	}
+	identityService := identity.New(db, lifetime)
+	handler := httpapi.NewWithCatalogueImages(db, identityService, origin, imageDirectory)
+	if os.Getenv("SUPERPOS_ENABLE_DEVELOPMENT_SALES") == "1" {
+		bind, _, err := net.SplitHostPort(address)
+		if err != nil || !net.ParseIP(bind).IsLoopback() || !strings.HasPrefix(origin, "http://") {
+			return errors.New("development sales require a loopback HTTP server and origin")
+		}
+		legacy, err := legacyProductIDs(os.Getenv("SUPERPOS_LEGACY_SALE_PRODUCT_IDS"))
+		if err != nil {
+			return err
+		}
+		handler = httpapi.NewWithSales(db, identityService, origin, imageDirectory, legacy)
+	}
 	server := &http.Server{
 		Addr:              address,
-		Handler:           httpapi.NewWithCatalogueImages(db, identity.New(db, lifetime), origin, imageDirectory),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -159,4 +175,27 @@ func serveHTTP(ctx context.Context, address, origin string, lifetime time.Durati
 		defer cancel()
 		return server.Shutdown(shutdown)
 	}
+}
+
+func legacyProductIDs(value string) (map[int64]string, error) {
+	if value == "" {
+		return nil, nil
+	}
+	invalid := errors.New("SUPERPOS_LEGACY_SALE_PRODUCT_IDS must map distinct positive legacy IDs to distinct product UUIDs")
+	var configured map[string]string
+	if json.Unmarshal([]byte(value), &configured) != nil || configured == nil {
+		return nil, invalid
+	}
+	ids := make(map[int64]string, len(configured))
+	targets := make(map[string]bool, len(configured))
+	for old, product := range configured {
+		id, err := strconv.ParseInt(old, 10, 64)
+		product = strings.ToLower(product)
+		if err != nil || id < 1 || id > 9_007_199_254_740_991 || strconv.FormatInt(id, 10) != old ||
+			!sales.UUID.MatchString(product) || targets[product] {
+			return nil, invalid
+		}
+		ids[id], targets[product] = product, true
+	}
+	return ids, nil
 }

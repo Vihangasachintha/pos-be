@@ -51,6 +51,19 @@ func NewWithIdentity(db *sql.DB, service *identity.Service, origin string) http.
 }
 
 func NewWithCatalogueImages(db *sql.DB, service *identity.Service, origin, imageDirectory string) http.Handler {
+	return newApplication(db, service, origin, imageDirectory, nil)
+}
+
+// NewWithSales enables the P11 development routes with an optional reviewed
+// legacy ID crosswalk. The usual application constructor leaves posting disabled.
+func NewWithSales(db *sql.DB, service *identity.Service, origin, imageDirectory string, legacy map[int64]string) http.Handler {
+	return newApplication(db, service, origin, imageDirectory, func(mux *http.ServeMux, api identityRoutes) {
+		registerSales(mux, db, api, legacy)
+	})
+}
+
+func newApplication(db *sql.DB, service *identity.Service, origin, imageDirectory string,
+	register func(*http.ServeMux, identityRoutes)) http.Handler {
 	mux := newMux(db)
 	api := identityRoutes{service: service, origin: origin, secure: strings.HasPrefix(origin, "https://")}
 	mux.HandleFunc("POST /api/v1/sessions", api.route(api.signIn))
@@ -60,12 +73,21 @@ func NewWithCatalogueImages(db *sql.DB, service *identity.Service, origin, image
 	registerAdministration(mux, db, api)
 	registerCatalogue(mux, db, api, catalogue.ImageStore{Directory: imageDirectory})
 	registerInventory(mux, db, api)
+	if register != nil {
+		register(mux, api)
+	}
 	return mux
 }
 
 type identityHandler func(http.ResponseWriter, *http.Request, string) error
 
 func (api identityRoutes) route(next identityHandler) http.HandlerFunc {
+	return api.routeWithErrors(next, writeIdentityError)
+}
+
+var errOrigin = errors.New("request origin denied")
+
+func (api identityRoutes) routeWithErrors(next identityHandler, writeError func(http.ResponseWriter, string, error)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 		defer cancel()
@@ -78,14 +100,14 @@ func (api identityRoutes) route(next identityHandler) http.HandlerFunc {
 		isRead := r.Method == http.MethodGet || r.Method == http.MethodHead
 		if (!isRead || len(origins) != 0) && (len(origins) != 1 || origins[0] != api.origin) {
 			if err := api.service.Deny(r.Context(), id, "origin_denied"); err != nil {
-				writeIdentityError(w, id, err)
+				writeError(w, id, err)
 				return
 			}
-			writeJSON(w, http.StatusForbidden, errorBody{Code: "request_forbidden", RequestID: id})
+			writeError(w, id, errOrigin)
 			return
 		}
 		if err := next(w, r, id); err != nil {
-			writeIdentityError(w, id, err)
+			writeError(w, id, err)
 		}
 	}
 }
@@ -262,6 +284,8 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 		body.RowIndex = &receiptRow.Index
 	}
 	switch {
+	case errors.Is(err, errOrigin):
+		status, body.Code = http.StatusForbidden, "request_forbidden"
 	case errors.Is(err, errRequest):
 		status, body.Code = http.StatusBadRequest, "invalid_request"
 	case errors.Is(err, identity.ErrCredentials):

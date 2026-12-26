@@ -253,12 +253,35 @@ func TestMigrationLifecycle(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT FROM stock_receipts WHERE stock_receipt_id = $1 AND received_at = '2026-12-24T10:00:00+05:30')`, receiptID).Scan(&valid); err != nil || !valid {
 		t.Fatalf("receipt history upgrade must preserve the posted receipt: %t, %v", valid, err)
 	}
-	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	controls, err := migrations.Files.ReadFile("00010_stock_controls.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00010_stock_controls.sql"] = &fstest.MapFile{Data: controls}
+	upgrade, err = database.Migrate(ctx, db, files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("stock controls upgrade: applied %d, error %v", len(upgrade), err)
 	}
 	assertVersion(10)
 	assertTable("stock_movement_time_idx", true)
+	const existingKey = "00000000-0000-4000-8000-000000000045"
+	if _, err := db.ExecContext(ctx, `INSERT INTO command_receipts (operation,request_key,actor_id,request_digest,result_id,completed_at)
+		SELECT 'stock_receipt',$1,admin_id,repeat('0',64),$2,now() FROM admin_accounts WHERE username = 'm03.upgrade'`, existingKey, receiptID); err != nil {
+		t.Fatal(err)
+	}
+	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("sales upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(11)
+	for _, name := range []string{"customers", "sales", "sale_items", "sale_payments"} {
+		assertTable(name, true)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT FROM command_receipts WHERE request_key = $1 AND result_id = $2
+		AND completed_at IS NOT NULL AND result_payload IS NULL) AND EXISTS (SELECT FROM stock_receipts WHERE stock_receipt_id = $2)`,
+		existingKey, receiptID).Scan(&valid); err != nil || !valid {
+		t.Fatalf("sales upgrade must preserve prior stock and replay results: %t, %v", valid, err)
+	}
 	repeat, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(repeat) != 0 {
 		t.Fatalf("repeated receiving upgrade: applied %d, error %v", len(repeat), err)

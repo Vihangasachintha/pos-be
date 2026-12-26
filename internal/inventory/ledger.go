@@ -18,7 +18,6 @@ var (
 	ErrInsufficientStock = errors.New("insufficient eligible stock")
 	ErrLocationRequired  = errors.New("stock location requires explicit resolution")
 	ErrLedgerConflict    = errors.New("stock movement already recorded or reversed")
-	errStockCommandKey   = errors.New("stock command key conflict")
 )
 
 type bucket struct {
@@ -124,31 +123,6 @@ func lockActiveLocation(ctx context.Context, tx *sql.Tx, id string) error {
 		return database.InvalidField("storage_location")
 	}
 	return err
-}
-
-// Claim and finish use the caller's transaction, so a failed writer leaves no completed replay.
-func claimStockCommand(ctx context.Context, tx *sql.Tx, operation, key, actor, digest string) (id string, replay bool, err error) {
-	err = tx.QueryRowContext(ctx, `INSERT INTO command_receipts (operation, request_key, actor_id, request_digest)
-		VALUES ($1,$2,$3,$4) ON CONFLICT (operation, request_key) DO NOTHING RETURNING result_id`,
-		operation, key, actor, digest).Scan(&id)
-	if !errors.Is(err, sql.ErrNoRows) {
-		return id, false, err
-	}
-	var savedActor, savedDigest string
-	var complete bool
-	err = tx.QueryRowContext(ctx, `SELECT actor_id,request_digest,result_id,completed_at IS NOT NULL
-		FROM command_receipts WHERE operation = $1 AND request_key = $2`, operation, key).
-		Scan(&savedActor, &savedDigest, &id, &complete)
-	if err != nil {
-		return id, false, err
-	}
-	if savedActor != actor || savedDigest != digest {
-		return id, false, errStockCommandKey
-	}
-	if !complete {
-		return id, false, errors.New("incomplete stock command")
-	}
-	return id, true, nil
 }
 
 func finishStockCommand(ctx context.Context, tx *sql.Tx, operation, key string) error {

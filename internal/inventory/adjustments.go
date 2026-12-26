@@ -123,9 +123,9 @@ func (s Service) postAdjustment(ctx context.Context, actor, trace, key, digest s
 		return ReceiptPosted{}, false, err
 	}
 	defer tx.Rollback()
-	id, replay, err := claimStockCommand(ctx, tx, adjustmentOperation, key, actor, digest)
+	id, replay, err := database.ClaimCommand(ctx, tx, adjustmentOperation, key, actor, digest)
 	out := ReceiptPosted{ID: id}
-	if errors.Is(err, errStockCommandKey) {
+	if errors.Is(err, database.ErrCommandKey) {
 		err = ErrAdjustmentKey
 	}
 	if err != nil {

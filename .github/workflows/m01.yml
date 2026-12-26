@@ -99,6 +99,7 @@ jobs:
           CHECK_BROWSER: ${{ github.event_name == 'workflow_dispatch' }}
           SUPERPOS_APP_ORIGIN: http://127.0.0.1:4200
           SUPERPOS_ALLOW_LOCAL_HTTP: '1'
+          SUPERPOS_ENABLE_DEVELOPMENT_SALES: '1'
         run: |
           export SUPERPOS_PRODUCT_IMAGE_DIR="$RUNNER_TEMP/superpos-product-images"
           "$RUNNER_TEMP/superpos" migrate

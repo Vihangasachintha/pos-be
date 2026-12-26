@@ -29,3 +29,10 @@ Receipt posting reuses the append-only `audit_events` mechanism for the redacted
 ### Storage location translations · 2026-12-25
 
 The owner requested separate English, Sinhala and Tamil name fields on every storage location. The editor shows all enabled name fields regardless of display language. Migration 00008 retains the existing name as English and adds optional Sinhala and Tamil columns. Each location requires at least one name. Existing IDs and receipt references continue to identify the same physical locations. The directory, receiving picker and receipt detail follow the display language and fall back to an available name.
+
+### M07 development sales decisions · 2026-12-26
+
+- Development uses a permanent `INV-` sequence with a minimum of four digits. Rollback may leave gaps. The cutoff, collision review and production receipt numbering remain with the owner. [Migration](../../migrations/00011_sales.sql)
+- P11 reuses `command_receipts`. Its new nullable result column records the immutable sale or collection response for replay after a price change or further collection. Older inventory commands keep their existing ID-only results. [Command handling](../../internal/sales/commands.go)
+- The loopback fixture uses no tax or fees. Invoice discounts apply to the billed basket, and loyalty discounts apply to a named customer's remaining billed basket. Rounding ties use request order, then the inventory service's deterministic allocation order for batches. Accounting approval of applicable discounts, charges and tax rules remains pending. [Pricing](../../internal/sales/pricing.go)
+- A pending external leg reserves its applied amount and remains outside confirmed collections. Resolution uses the same reference, method and amount with a new command key after checking the originating channel. The application records the administrator's evidence and performs no external settlement. Verification of the active integration, the legacy product crosswalk and production settlement workflow remains pending. [P11 contract](../../contracts/p11.openapi.json)

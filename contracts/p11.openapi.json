@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Herath SuperPOS P11 draft",
-    "version": "0.1.0",
-    "description": "M01 contract examples for synthetic compatibility checks. Authentication transport and production policy require confirmation before publication. No P11 operation is enabled in M01."
+    "title": "Herath SuperPOS P11 Sales",
+    "version": "0.7.0",
+    "description": "M07 sales and payment commands. Development posting is explicitly enabled for loopback use. No external authorization or charging is performed."
   },
   "servers": [
     {
@@ -224,6 +224,12 @@
                       "code": "PAYMENT_REFERENCE_CONFLICT",
                       "request_id": "00000000-0000-4000-8000-000000000023"
                     }
+                  },
+                  "BALANCE_CHANGED": {
+                    "value": {
+                      "code": "BALANCE_CHANGED",
+                      "request_id": "00000000-0000-4000-8000-000000000023"
+                    }
                   }
                 }
               }
@@ -279,7 +285,7 @@
       "post": {
         "operationId": "postSalePayment",
         "summary": "Record a later payment",
-        "description": "Bind authorization, original invoice, operation key and canonical payload. Apply confirmed value up to the outstanding amount under the invoice lock. Reuse the original result on authorized replay.",
+        "description": "Record a payment or resolve a pending external leg using the same method, reference and amount under a fresh operation key. Only confirmed legs count as paid. Pending legs reserve the amount until confirmed or definitively failed. Replay returns the original receipt.",
         "parameters": [
           {
             "in": "path",
@@ -299,7 +305,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Payment"
+                "$ref": "#/components/schemas/CollectionPayment"
               },
               "example": {
                 "payment_method": "cash",
@@ -321,7 +327,8 @@
                   "transaction_id": "00000000-0000-4000-8000-000000000005",
                   "payment_amount": "50.00",
                   "outstanding_balance": "0.00",
-                  "payment_status": "paid"
+                  "payment_status": "paid",
+                  "payment_leg_status": "confirmed"
                 }
               }
             },
@@ -343,7 +350,8 @@
                   "transaction_id": "00000000-0000-4000-8000-000000000005",
                   "payment_amount": "50.00",
                   "outstanding_balance": "0.00",
-                  "payment_status": "paid"
+                  "payment_status": "paid",
+                  "payment_leg_status": "confirmed"
                 }
               }
             },
@@ -454,6 +462,12 @@
                       "code": "PAYMENT_REFERENCE_CONFLICT",
                       "request_id": "00000000-0000-4000-8000-000000000022"
                     }
+                  },
+                  "SALE_STATE_CONFLICT": {
+                    "value": {
+                      "code": "SALE_STATE_CONFLICT",
+                      "request_id": "00000000-0000-4000-8000-000000000023"
+                    }
                   }
                 }
               }
@@ -504,6 +518,308 @@
           }
         }
       }
+    },
+    "/api/sales": {
+      "servers": [
+        {
+          "url": "/"
+        }
+      ],
+      "post": {
+        "operationId": "postLegacySale",
+        "summary": "Post a numeric-ID sale through the legacy adapter",
+        "description": "Uses the same writer, session and operation key as P11. Requires a configured product ID crosswalk. Noncash submissions require a verified provider-qualified payment reference. The legacy body has no quote. Prices are resolved and locked on the server.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OperationKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacySaleRequest"
+              },
+              "example": {
+                "payment_method": "cash",
+                "discount_amount": "70.00",
+                "items": [
+                  {
+                    "product_id": 1,
+                    "quantity": 2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original committed result on identical authorized replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacySaleReceipt"
+                },
+                "example": {
+                  "id": 1,
+                  "invoice_number": "INV-0001",
+                  "created_at": "2026-12-20T10:00:00+05:30",
+                  "updated_at": "2026-12-20T10:00:00+05:30",
+                  "payment_method": "cash",
+                  "subtotal": "700.00",
+                  "discount_amount": "70.00",
+                  "total_amount": "630.00",
+                  "sale_items": [
+                    {
+                      "id": 1,
+                      "sale_id": 1,
+                      "product_id": 1,
+                      "quantity": 2,
+                      "created_at": "2026-12-20T10:00:00+05:30",
+                      "updated_at": "2026-12-20T10:00:00+05:30",
+                      "purchase_price": "80.00",
+                      "selling_price": "350.00",
+                      "line_total": "700.00",
+                      "product": {
+                        "id": 1,
+                        "name": "Original cartons",
+                        "sku": "000101",
+                        "barcode": "0000000000101"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "201": {
+            "description": "Committed sale",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacySaleReceipt"
+                },
+                "example": {
+                  "id": 1,
+                  "invoice_number": "INV-0001",
+                  "created_at": "2026-12-20T10:00:00+05:30",
+                  "updated_at": "2026-12-20T10:00:00+05:30",
+                  "payment_method": "cash",
+                  "subtotal": "700.00",
+                  "discount_amount": "70.00",
+                  "total_amount": "630.00",
+                  "sale_items": [
+                    {
+                      "id": 1,
+                      "sale_id": 1,
+                      "product_id": 1,
+                      "quantity": 2,
+                      "created_at": "2026-12-20T10:00:00+05:30",
+                      "updated_at": "2026-12-20T10:00:00+05:30",
+                      "purchase_price": "80.00",
+                      "selling_price": "350.00",
+                      "line_total": "700.00",
+                      "product": {
+                        "id": 1,
+                        "name": "Original cartons",
+                        "sku": "000101",
+                        "barcode": "0000000000101"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyError"
+                },
+                "example": {
+                  "code": "INVALID_REQUEST",
+                  "request_id": "00000000-0000-4000-8000-000000000010",
+                  "success": false,
+                  "message": "Bad Request"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyError"
+                },
+                "example": {
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "request_id": "00000000-0000-4000-8000-000000000011",
+                  "success": false,
+                  "message": "Unauthorized"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "403": {
+            "description": "Action denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyError"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "request_id": "00000000-0000-4000-8000-000000000012",
+                  "success": false,
+                  "message": "Forbidden"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "404": {
+            "description": "Referenced object absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyError"
+                },
+                "example": {
+                  "code": "RECORD_NOT_FOUND",
+                  "request_id": "00000000-0000-4000-8000-000000000013",
+                  "success": false,
+                  "message": "Not Found"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current data or original request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyError"
+                },
+                "examples": {
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "request_id": "00000000-0000-4000-8000-000000000020",
+                      "success": false,
+                      "message": "Conflict"
+                    }
+                  },
+                  "INSUFFICIENT_STOCK": {
+                    "value": {
+                      "code": "INSUFFICIENT_STOCK",
+                      "request_id": "00000000-0000-4000-8000-000000000022",
+                      "success": false,
+                      "message": "Conflict"
+                    }
+                  },
+                  "PAYMENT_REFERENCE_CONFLICT": {
+                    "value": {
+                      "code": "PAYMENT_REFERENCE_CONFLICT",
+                      "request_id": "00000000-0000-4000-8000-000000000023",
+                      "success": false,
+                      "message": "Conflict"
+                    }
+                  },
+                  "BALANCE_CHANGED": {
+                    "value": {
+                      "code": "BALANCE_CHANGED",
+                      "request_id": "00000000-0000-4000-8000-000000000023",
+                      "success": false,
+                      "message": "Conflict"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyError"
+                },
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "request_id": "00000000-0000-4000-8000-000000000014",
+                  "success": false,
+                  "message": "Validation failed."
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable or result uncertain; recover with the original key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyError"
+                },
+                "example": {
+                  "code": "TEMPORARILY_UNAVAILABLE",
+                  "request_id": "00000000-0000-4000-8000-000000000015",
+                  "success": false,
+                  "message": "Service Unavailable"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -525,7 +841,6 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "customer_id",
           "expected_grand_total",
           "items",
           "payments"
@@ -534,7 +849,8 @@
           "customer_id": {
             "type": "string",
             "format": "uuid",
-            "nullable": true
+            "nullable": true,
+            "description": "Omit or send null for a walk-in."
           },
           "expected_grand_total": {
             "type": "string",
@@ -545,13 +861,38 @@
             "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/SaleItem"
-            }
+            },
+            "maxItems": 500,
+            "description": "Each product occurs once per request. Stock may allocate the line across several batches."
           },
           "payments": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Payment"
-            }
+            },
+            "maxItems": 32
+          },
+          "invoice_discount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$",
+            "description": "Defaults to 0.00 when omitted."
+          },
+          "loyalty_discount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$",
+            "description": "Optional member discount applied after the invoice discount. A customer is required for a nonzero value. Defaults to 0.00 when omitted."
+          },
+          "loyalty_points_earned": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Optional customer snapshot. A customer is required for a nonzero value. Defaults to 0 when omitted."
+          },
+          "loyalty_points_redeemed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Optional customer snapshot. A customer is required for a nonzero value. Defaults to 0 when omitted."
           }
         }
       },
@@ -605,6 +946,13 @@
                     "0.00"
                   ]
                 }
+              },
+              "payment_leg_status": {
+                "type": "string",
+                "enum": [
+                  "confirmed"
+                ],
+                "description": "Defaults to confirmed when omitted."
               }
             }
           },
@@ -621,7 +969,8 @@
                 "type": "string",
                 "enum": [
                   "card",
-                  "qr"
+                  "qr",
+                  "bank_transfer"
                 ]
               },
               "payment_amount": {
@@ -635,9 +984,17 @@
               },
               "payment_reference": {
                 "type": "string",
-                "minLength": 1,
                 "maxLength": 120,
-                "description": "Provider-qualified reference from verified external settlement evidence."
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,31}:[A-Za-z0-9][A-Za-z0-9._-]*$",
+                "description": "Provider-qualified external outcome reference. Supply it after verifying evidence in the originating channel."
+              },
+              "payment_leg_status": {
+                "type": "string",
+                "enum": [
+                  "confirmed",
+                  "pending"
+                ],
+                "description": "Defaults to confirmed when omitted."
               }
             }
           }
@@ -721,7 +1078,8 @@
           "transaction_id",
           "payment_amount",
           "outstanding_balance",
-          "payment_status"
+          "payment_status",
+          "payment_leg_status"
         ],
         "properties": {
           "payment_id": {
@@ -747,6 +1105,14 @@
           },
           "payment_status": {
             "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "payment_leg_status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "pending",
+              "failed"
+            ]
           }
         }
       },
@@ -773,6 +1139,320 @@
           "request_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "field": {
+            "type": "string",
+            "description": "The affected input when the error identifies a field."
+          }
+        }
+      },
+      "CollectionPayment": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "payment_method",
+              "payment_amount"
+            ],
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "enum": [
+                  "cash"
+                ]
+              },
+              "payment_amount": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$",
+                "not": {
+                  "enum": [
+                    "0.00"
+                  ]
+                }
+              },
+              "payment_leg_status": {
+                "type": "string",
+                "enum": [
+                  "confirmed"
+                ],
+                "description": "Defaults to confirmed when omitted."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "payment_method",
+              "payment_amount",
+              "payment_reference"
+            ],
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "qr",
+                  "bank_transfer"
+                ]
+              },
+              "payment_amount": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$",
+                "not": {
+                  "enum": [
+                    "0.00"
+                  ]
+                }
+              },
+              "payment_reference": {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,31}:[A-Za-z0-9][A-Za-z0-9._-]*$",
+                "description": "Provider-qualified external outcome reference. Supply it after verifying evidence in the originating channel."
+              },
+              "payment_leg_status": {
+                "type": "string",
+                "enum": [
+                  "confirmed",
+                  "pending",
+                  "failed"
+                ],
+                "description": "Defaults to confirmed when omitted."
+              }
+            }
+          }
+        ]
+      },
+      "LegacySaleRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payment_method",
+          "items"
+        ],
+        "properties": {
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "card",
+              "bank_transfer"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "product_id",
+                "quantity"
+              ],
+              "properties": {
+                "product_id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999999999999
+                }
+              }
+            }
+          },
+          "discount_amount": {
+            "type": "string",
+            "pattern": "^[0-9]{1,8}(\\.[0-9]{1,2})?$",
+            "description": "Defaults to 0.00 when omitted."
+          },
+          "payment_reference": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}:[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "description": "Provider-qualified external outcome reference. Supply it after verifying evidence in the originating channel."
+          }
+        }
+      },
+      "LegacySaleItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sale_id",
+          "product_id",
+          "quantity",
+          "created_at",
+          "updated_at",
+          "purchase_price",
+          "selling_price",
+          "line_total",
+          "product"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sale_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "product_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "purchase_price": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "selling_price": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "line_total": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "product": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "sku",
+              "barcode"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "barcode": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "LegacySaleReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "invoice_number",
+          "created_at",
+          "updated_at",
+          "payment_method",
+          "subtotal",
+          "discount_amount",
+          "total_amount",
+          "sale_items"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "card",
+              "bank_transfer"
+            ]
+          },
+          "subtotal": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "total_amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{2}$"
+          },
+          "sale_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacySaleItem"
+            }
+          }
+        }
+      },
+      "LegacyError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "request_id",
+          "success",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]+$"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "field": {
+            "type": "string",
+            "description": "The affected input when the error identifies a field."
+          },
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -785,6 +1465,19 @@
           "format": "uuid"
         }
       }
+    },
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "superpos_session",
+        "description": "Use the administrator session issued by /api/v1/sessions and the matching application Origin on every write. HTTPS uses __Host-superpos_session."
+      }
     }
-  }
+  },
+  "security": [
+    {
+      "SessionCookie": []
+    }
+  ]
 }
