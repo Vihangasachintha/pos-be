@@ -28,6 +28,7 @@ The references do not fix paths for categories, brands, locations, store languag
 
 - Validate actor, operation, object relationships, revision, precision and request shape. Use UUID strings, decimal strings, ISO dates, offset timestamps, stable cursors and a common as-of instant where applicable. Return request IDs and stable machine-readable error codes.
 - Distinguish malformed requests (400), expired or missing sessions (401), denied actions (403), missing records (404), stale revisions, changed prices, insufficient stock or key conflicts (409), business validation (422) and temporary unavailability (503). Redact errors and log safe context once.
+- The Angular client owns skeleton loading and derives it from pending reads. Preserve the distinction between a successful empty response and a read failure so the client can settle into the correct state. Keep placeholder data out of API responses.
 
 ## Data model and safe migrations
 
