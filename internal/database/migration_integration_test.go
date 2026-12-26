@@ -269,7 +269,12 @@ func TestMigrationLifecycle(t *testing.T) {
 		SELECT 'stock_receipt',$1,admin_id,repeat('0',64),$2,now() FROM admin_accounts WHERE username = 'm03.upgrade'`, existingKey, receiptID); err != nil {
 		t.Fatal(err)
 	}
-	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	salesSQL, err := migrations.Files.ReadFile("00011_sales.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00011_sales.sql"] = &fstest.MapFile{Data: salesSQL}
+	upgrade, err = database.Migrate(ctx, db, files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("sales upgrade: applied %d, error %v", len(upgrade), err)
 	}
@@ -282,9 +287,26 @@ func TestMigrationLifecycle(t *testing.T) {
 		existingKey, receiptID).Scan(&valid); err != nil || !valid {
 		t.Fatalf("sales upgrade must preserve prior stock and replay results: %t, %v", valid, err)
 	}
+	const invoiceID = "00000000-0000-4000-8000-000000000046"
+	if _, err := db.ExecContext(ctx, `INSERT INTO sales (transaction_id,invoice_number,transaction_date_and_time,sale_status,payment_status,
+		subtotal,item_discount_total,invoice_discount,loyalty_discount,total_discount,taxable_amount,tax_amount,additional_charges,grand_total)
+		VALUES ($1,'UPGRADE-0001',now(),'pending','unpaid',100,0,0,0,0,100,0,0,100)`, invoiceID); err != nil {
+		t.Fatal(err)
+	}
+	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("refund upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(12)
+	assertTable("refunds", true)
+	assertTable("refund_items", true)
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT FROM sales WHERE transaction_id = $1 AND invoice_number = 'UPGRADE-0001'
+		AND grand_total = 100)`, invoiceID).Scan(&valid); err != nil || !valid {
+		t.Fatalf("refund upgrade must preserve the existing invoice: %t, %v", valid, err)
+	}
 	repeat, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(repeat) != 0 {
-		t.Fatalf("repeated receiving upgrade: applied %d, error %v", len(repeat), err)
+		t.Fatalf("repeated refund upgrade: applied %d, error %v", len(repeat), err)
 	}
 	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
 }

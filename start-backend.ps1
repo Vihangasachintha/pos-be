@@ -85,11 +85,16 @@ try {
     $originalDatabaseUrl = $env:SUPERPOS_DATABASE_URL
     $originalOrigin = $env:SUPERPOS_APP_ORIGIN
     $originalAllowLocal = $env:SUPERPOS_ALLOW_LOCAL_HTTP
+    $originalDevelopmentSales = $env:SUPERPOS_ENABLE_DEVELOPMENT_SALES
     try {
         $env:SUPERPOS_DATABASE_URL = "postgres://superpos_app:$runtimePassword@$address/superpos_dev?sslmode=disable"
         if (-not $env:SUPERPOS_APP_ORIGIN) {
             $env:SUPERPOS_APP_ORIGIN = 'http://localhost:4200'
             $env:SUPERPOS_ALLOW_LOCAL_HTTP = '1'
+        }
+        if (-not (Test-Path Env:SUPERPOS_ENABLE_DEVELOPMENT_SALES) -and
+            $env:SUPERPOS_ALLOW_LOCAL_HTTP -eq '1' -and $env:SUPERPOS_APP_ORIGIN.StartsWith('http://')) {
+            $env:SUPERPOS_ENABLE_DEVELOPMENT_SALES = '1'
         }
         go run ./cmd/superpos serve
         exit $LASTEXITCODE
@@ -97,6 +102,7 @@ try {
         $env:SUPERPOS_DATABASE_URL = $originalDatabaseUrl
         $env:SUPERPOS_APP_ORIGIN = $originalOrigin
         $env:SUPERPOS_ALLOW_LOCAL_HTTP = $originalAllowLocal
+        $env:SUPERPOS_ENABLE_DEVELOPMENT_SALES = $originalDevelopmentSales
     }
 } finally {
     Pop-Location

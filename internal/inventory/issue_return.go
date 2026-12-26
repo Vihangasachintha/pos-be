@@ -37,6 +37,9 @@ type ReturnRequest struct {
 	OriginalMovementID, SaleID, SaleLineID string
 	Quantity, Condition, LocationID        string
 	Inspected                              bool
+	// HoldIfUnavailable permits a deferred refund to route an inspected return
+	// to held stock if the original lot becomes ineligible before settlement.
+	HoldIfUnavailable bool
 }
 
 type ReturnAllocation struct {
@@ -174,20 +177,28 @@ type issuedStock struct {
 // original sale lines. Each input covers goods physically received from one
 // issue movement. The caller owns refund value, settlement and command replay.
 func (s Service) Return(ctx context.Context, tx *sql.Tx, actor, trace, refundID string, at time.Time, lines []ReturnRequest) ([]ReturnAllocation, error) {
-	if !receiptUUID.MatchString(refundID) || len(lines) == 0 || len(lines) > 500 {
+	if !receiptUUID.MatchString(refundID) || len(lines) == 0 {
 		return nil, database.InvalidField("refund_id")
 	}
 	refundID = strings.ToLower(refundID)
 	products := make(map[string]stockProduct)
 	originals := make(map[string]issuedStock)
+	conditions := make(map[[2]string]bool)
+	split := make(map[string]bool)
 	for _, line := range lines {
 		if !receiptUUID.MatchString(line.OriginalMovementID) || !receiptUUID.MatchString(line.SaleID) ||
 			!receiptUUID.MatchString(line.SaleLineID) {
 			return nil, database.InvalidField("original_movement_id")
 		}
 		id := strings.ToLower(line.OriginalMovementID)
-		if _, found := originals[id]; found {
+		key := [2]string{id, line.Condition}
+		if conditions[key] {
 			return nil, database.InvalidField("original_movement_id")
+		}
+		conditions[key] = true
+		if _, found := originals[id]; found {
+			split[id] = true
+			continue
 		}
 		var original issuedStock
 		err := tx.QueryRowContext(ctx, `SELECT m.product_id,m.batch_id,m.storage_location_id,m.unit_cost::text,
@@ -220,11 +231,20 @@ func (s Service) Return(ctx context.Context, tx *sql.Tx, actor, trace, refundID 
 			return nil, err
 		}
 		today := at.In(colombo).Format(time.DateOnly)
-		if !validCondition(line.Condition) || line.Condition == "saleable" && (!line.Inspected ||
-			product.status != "active" || original.expiry != nil && *original.expiry <= today) {
+		condition := line.Condition
+		if !validCondition(condition) || condition == "saleable" && !line.Inspected {
 			return nil, database.InvalidField("stock_condition")
 		}
+		if condition == "saleable" && (product.status != "active" || original.expiry != nil && *original.expiry <= today) {
+			if !line.HoldIfUnavailable {
+				return nil, database.InvalidField("stock_condition")
+			}
+			condition = "held"
+		}
 		reference := "refund:" + refundID + ":issue:" + id
+		if split[id] {
+			reference += ":" + line.Condition
+		}
 		var remaining string
 		var duplicate bool
 		err := tx.QueryRowContext(ctx, `SELECT ($1::numeric - coalesce(sum(quantity_change),0))::text,
@@ -246,9 +266,15 @@ func (s Service) Return(ctx context.Context, tx *sql.Tx, actor, trace, refundID 
 			return nil, database.InvalidField("storage_location")
 		}
 		if err := lockActiveLocation(ctx, tx, location); err != nil {
-			return nil, err
+			if !line.HoldIfUnavailable || line.LocationID != "" || !errors.Is(err, database.InvalidField("storage_location")) {
+				return nil, err
+			}
+			location = DefaultLocationID
+			if err := lockActiveLocation(ctx, tx, location); err != nil {
+				return nil, err
+			}
 		}
-		key := bucket{original.product, original.batch, location, line.Condition}
+		key := bucket{original.product, original.batch, location, condition}
 		state, err := readBucket(ctx, tx, key, true)
 		if err != nil {
 			return nil, err
@@ -263,7 +289,7 @@ func (s Service) Return(ctx context.Context, tx *sql.Tx, actor, trace, refundID 
 			return nil, err
 		}
 		out = append(out, ReturnAllocation{StockAllocation{movement, location, decimalQuantity(amount), original.cost},
-			original.product, original.batch, line.Condition})
+			original.product, original.batch, condition})
 	}
 	if err := database.Audit(ctx, tx, trace, "stock_returned", &actor, "refund", &refundID); err != nil {
 		return nil, err

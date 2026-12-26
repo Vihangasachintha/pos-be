@@ -35,6 +35,11 @@ func registerSales(mux *http.ServeMux, db *sql.DB, auth identityRoutes, legacy m
 	}
 	handle("POST /api/v1/sales", api.postSale, false)
 	handle("POST /api/v1/sales/{id}/payments", api.collect, false)
+	handle("GET /api/v1/sales", api.history, false)
+	handle("GET /api/v1/sales/{id}", api.detail, false)
+	handle("POST /api/v1/sales/{id}/refund-preview", api.previewRefund, false)
+	handle("POST /api/v1/sales/{id}/refunds", api.reserveRefund, false)
+	handle("POST /api/v1/sales/{id}/refunds/{leg}/settlement", api.resolveRefund, false)
 	if len(legacy) > 0 {
 		handle("POST /api/sales", api.legacySale, true)
 	}
@@ -219,6 +224,12 @@ func writeSaleError(w http.ResponseWriter, trace string, err error, legacy bool)
 		status, body.Code = http.StatusConflict, "PAYMENT_REFERENCE_CONFLICT"
 	case errors.Is(err, sales.ErrSaleState):
 		status, body.Code = http.StatusConflict, "SALE_STATE_CONFLICT"
+	case errors.Is(err, sales.ErrRefundLimit), errors.Is(err, inventory.ErrLedgerConflict):
+		status, body.Code = http.StatusConflict, "REFUND_LIMIT_CHANGED"
+	case errors.Is(err, sales.ErrRefundState):
+		status, body.Code = http.StatusConflict, "REFUND_STATE_CONFLICT"
+	case errors.Is(err, sales.ErrRefundReference):
+		status, body.Code = http.StatusConflict, "REFUND_REFERENCE_CONFLICT"
 	case errors.Is(err, sales.ErrInactive), errors.Is(err, sales.ErrLegacyID):
 		status, body.Code, body.Field = http.StatusUnprocessableEntity, "VALIDATION_FAILED", "items"
 	case errors.As(err, &invalid):

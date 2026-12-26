@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"os"
 	"reflect"
 	"strings"
@@ -170,7 +171,82 @@ func TestSplitSaleReplayAndSnapshots(t *testing.T) {
 		t.Fatal("runtime rewrote as-sold facts")
 	}
 	reconcileStock(t, f)
-	t.Log("T04, T08 posting and T14: one LKR 930.00 invoice, two legs, immutable as-sold facts and actor-bound original replay")
+	path := "/api/v1/sales/" + got.ID
+	expectSaleResponse(t, readSales(t, f, nil, path), 401, "AUTHENTICATION_REQUIRED", nil)
+	var detail struct {
+		Invoice  map[string]any
+		Items    []map[string]any
+		Payments []map[string]any
+		Customer *map[string]any
+	}
+	expectSaleResponse(t, readSales(t, f, cookie, path), 200, "", &detail)
+	if detail.Customer != nil || detail.Invoice["grand_total"] != "930.00" || len(detail.Items) != 2 ||
+		detail.Items[0]["barcode"] != "0000000000101" || detail.Items[0]["unit_billing_price"] != "315.00" ||
+		detail.Items[0]["unit_cost_at_sale"] != "80.000000" || len(detail.Payments) != 2 {
+		t.Fatalf("history snapshot: %+v", detail)
+	}
+	type history struct {
+		Items   []map[string]any
+		Summary map[string]any
+	}
+	for _, query := range []string{got.Invoice, "Original cartons", "Produce", "0000000000101", fixture.Sale.Request["payments"].([]any)[1].(map[string]any)["payment_reference"].(string)} {
+		var result history
+		expectSaleResponse(t, readSales(t, f, cookie, "/api/v1/sales?q="+url.QueryEscape(query)+"&limit=1&payment_method=card&payment_status=paid&total_min=930.00&total_max=930.00&discount_applied=yes"), 200, "", &result)
+		if len(result.Items) != 1 || result.Items[0]["id"] != got.ID || result.Items[0]["item_count"] != float64(2) ||
+			result.Items[0]["payment_method"] != "split" || result.Summary["total_collected"] != "930.00" {
+			t.Fatalf("matching sale by %s: %+v", query, result)
+		}
+	}
+	if _, err := f.owner.Exec(`UPDATE field_settings SET enabled=false WHERE field_key IN ('barcode','payment_reference')`); err != nil {
+		t.Fatal(err)
+	}
+	var hidden history
+	expectSaleResponse(t, readSales(t, f, cookie, "/api/v1/sales?q=0000000000101"), 200, "", &hidden)
+	if len(hidden.Items) != 0 {
+		t.Fatalf("hidden barcode matched: %+v", hidden)
+	}
+	if _, err := f.owner.Exec(`UPDATE field_settings SET enabled=true WHERE field_key IN ('barcode','payment_reference')`); err != nil {
+		t.Fatal(err)
+	}
+	var cash string
+	for _, p := range detail.Payments {
+		if p["payment_method"] == "cash" {
+			cash = p["id"].(string)
+		}
+	}
+	line := refundLine(detail.Items[0]["id"].(string), "1", "1", "held")
+	var quote sales.RefundQuote
+	expectSaleResponse(t, submitSale(t, f, cookie, path+"/refund-preview", "", testOrigin, map[string]any{"lines": []sales.ReturnLine{line}}), 200, "", &quote)
+	if quote.Amount != "315.00" {
+		t.Fatalf("as-sold quote: %+v", quote)
+	}
+	body := refundBody(line, sales.RefundTender{Payment: cash, Amount: "315.00", Status: "confirmed"})
+	refKey := identity.RequestID()
+	var first, replay sales.RefundResult
+	expectSaleResponse(t, submitSale(t, f, cookie, path+"/refunds", refKey, testOrigin, body), 201, "", &first)
+	expectSaleResponse(t, submitSale(t, f, cookie, path+"/refunds", refKey, testOrigin, body), 200, "", &replay)
+	if !reflect.DeepEqual(first, replay) || first.Status != "confirmed" {
+		t.Fatalf("refund replay: %+v %+v", first, replay)
+	}
+	body.Lines[0].Quantity = "2"
+	expectSaleResponse(t, submitSale(t, f, cookie, path+"/refunds", refKey, testOrigin, body), 409, "IDEMPOTENCY_CONFLICT", nil)
+	expectSaleResponse(t, submitSale(t, f, cookie, path+"/refunds", identity.RequestID(), testOrigin, body), 409, "REFUND_LIMIT_CHANGED", nil)
+	var result history
+	date := got.Time.Format(time.DateOnly)
+	expectSaleResponse(t, readSales(t, f, cookie, "/api/v1/sales?date_from="+date+"&date_to="+date), 200, "", &result)
+	if len(result.Items) != 1 || result.Items[0]["payment_status"] != "paid" || result.Items[0]["refund_status"] != "partial" ||
+		result.Items[0]["grand_total"] != "930.00" || result.Summary["gross_sales"] != "1000.00" ||
+		result.Summary["total_discounts"] != "70.00" || result.Summary["net_sales"] != "615.00" ||
+		result.Summary["total_collected"] != "615.00" || result.Summary["average_transaction_value"] != "930.00" ||
+		result.Summary["gross_profit"] != "460.00" {
+		t.Fatalf("credit reconciliation: %+v", result)
+	}
+	if err := f.owner.QueryRow(`SELECT count(*)=1 AND min(quantity_change)=1 AND min(unit_cost)=80
+		FROM stock_movements WHERE movement_type='return'`).Scan(&evidence); err != nil || !evidence {
+		t.Fatalf("refund stock and historical cost: %t %v", evidence, err)
+	}
+	reconcileStock(t, f)
+	t.Log("T04, T08, T09 and T14: immutable invoice, one searchable split sale, paid status after a LKR 315.00 credit, retained LKR 615.00")
 }
 
 func TestSaleLastUnitAndAtomicRollback(t *testing.T) {
