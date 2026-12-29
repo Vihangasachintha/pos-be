@@ -13,6 +13,7 @@ import (
 type HistoryQuery struct {
 	Search, From, To, TimeFrom, TimeTo, Method, Status, Discount, Min, Max, Cursor string
 	Limit                                                                          int
+	PostedOnly                                                                     bool
 }
 
 type saleFields map[string]json.RawMessage
@@ -24,6 +25,7 @@ type HistoryPage struct {
 }
 
 type SaleDetail struct {
+	ReadOnly bool         `json:"read_only,omitempty"`
 	Invoice  saleFields   `json:"invoice"`
 	Customer *saleFields  `json:"customer"`
 	Items    []saleFields `json:"items"`
@@ -60,6 +62,7 @@ const historySelection = `
 		AND (($15 AND strpos(catalogue_normalized_label(i.product_name),catalogue_normalized_label($1)) > 0)
 		  OR ($16 AND i.barcode = $1)))
 	 OR ($17 AND EXISTS (SELECT FROM sale_payments p WHERE p.transaction_id = s.transaction_id AND p.payment_reference = $1)))
+	AND (NOT $18 OR s.sale_status = 'posted')
 	AND ($6 = '' OR EXISTS (SELECT FROM sale_payments p WHERE p.transaction_id = s.transaction_id AND p.payment_method = $6))
 	AND ($7 = '' OR s.payment_status = $7)
 	AND ($8 = '' OR (s.total_discount > 0) = ($8 = 'yes'))
@@ -109,8 +112,26 @@ func (s Service) History(ctx context.Context, q HistoryQuery) (HistoryPage, erro
 	if err != nil {
 		return out, err
 	}
-	if !v.Enabled("transaction_date") {
-		q.From, q.To = "", ""
+	out, err = HistorySnapshot(ctx, tx, v, q, "")
+	if err != nil {
+		return out, err
+	}
+	return out, tx.Commit()
+}
+
+// HistorySnapshot reads history and reporting totals in the supplied transaction snapshot.
+// businessDay is an internal reporting scope, independent of presentation settings.
+func HistorySnapshot(ctx context.Context, tx *sql.Tx, v settings.Visibility, q HistoryQuery, businessDay string) (HistoryPage, error) {
+	out := HistoryPage{Items: []saleFields{}}
+	if businessDay != "" {
+		q.From, q.To, q.PostedOnly = businessDay, businessDay, true
+	} else {
+		if !v.Enabled("transaction_date") {
+			q.From, q.To = "", ""
+		}
+		if !v.Enabled("sale_status") {
+			q.PostedOnly = false
+		}
 	}
 	if !v.Enabled("transaction_time") {
 		q.TimeFrom, q.TimeTo = "", ""
@@ -131,15 +152,15 @@ func (s Service) History(ctx context.Context, q HistoryQuery) (HistoryPage, erro
 	// only to the page. Whole-set summary values do not depend on it.
 	args := []any{q.Search, q.From, q.To, q.TimeFrom, q.TimeTo, q.Method, q.Status, q.Discount, q.Min, q.Max,
 		q.Cursor, v.Enabled("invoice_number"), v.Enabled("customer_name"), v.Enabled("customer_mobile_number"),
-		v.Enabled("product_name"), v.Enabled("barcode"), v.Enabled("payment_reference")}
-	err = fieldJSON(tx.QueryRowContext(ctx, `WITH selected AS (`+historySelection+`), page AS (
+		v.Enabled("product_name"), v.Enabled("barcode"), v.Enabled("payment_reference"), q.PostedOnly}
+	err := fieldJSON(tx.QueryRowContext(ctx, `WITH selected AS (`+historySelection+`), page AS (
 		SELECT s.transaction_id AS id,s.invoice_number,s.transaction_date_and_time AS transaction_date,
 			s.transaction_date_and_time AS transaction_time,s.customer_name,s.customer_id IS NULL AS walk_in,s.subtotal::text,s.total_discount::text,
 			s.grand_total::text,s.payment_status,s.sale_status,f.total AS total_refunded,`+saleLineFacts+`
 		FROM selected s `+saleRefundFacts+` WHERE `+historyPeriod("s.transaction_date_and_time")+`
 		AND (nullif($11,'') IS NULL OR (s.transaction_date_and_time,s.transaction_id) <
 			(SELECT transaction_date_and_time,transaction_id FROM sales WHERE transaction_id = nullif($11,'')::uuid))
-		ORDER BY s.transaction_date_and_time DESC,s.transaction_id DESC LIMIT $18
+		ORDER BY s.transaction_date_and_time DESC,s.transaction_id DESC LIMIT $19
 	) SELECT coalesce(jsonb_agg(to_jsonb(page) ORDER BY transaction_date DESC,id DESC),'[]') FROM page`, append(args, q.Limit+1)...), &out.Items)
 	if err != nil {
 		return out, err
@@ -155,14 +176,16 @@ func (s Service) History(ctx context.Context, q HistoryQuery) (HistoryPage, erro
 	for _, item := range out.Items {
 		item.visible(v)
 	}
-	if err := s.historySummary(ctx, tx, args, &out.Summary); err != nil {
+	if err := historySummary(ctx, tx, args, &out.Summary); err != nil {
 		return out, err
 	}
-	out.Summary.visible(v)
-	return out, tx.Commit()
+	if businessDay == "" {
+		out.Summary.visible(v)
+	}
+	return out, nil
 }
 
-func (s Service) historySummary(ctx context.Context, tx *sql.Tx, args []any, out *saleFields) error {
+func historySummary(ctx context.Context, tx *sql.Tx, args []any, out *saleFields) error {
 	return fieldJSON(tx.QueryRowContext(ctx, `WITH selected AS MATERIALIZED (`+historySelection+`
 		AND $11::text IS NOT NULL AND s.sale_status = 'posted'), sold AS (
 		SELECT coalesce(sum(s.subtotal),0) AS gross,coalesce(sum(s.total_discount),0) AS discount,
@@ -172,8 +195,12 @@ func (s Service) historySummary(ctx context.Context, tx *sql.Tx, args []any, out
 				  AND p.payment_date_and_time <= transaction_timestamp()
 				  AND (nullif($3,'') IS NULL OR p.payment_date_and_time <
 				    ((nullif($3,'')::date + 1)::timestamp AT TIME ZONE 'Asia/Colombo'))),0))),0) AS due,
-			coalesce(sum((SELECT sum(i.quantity*i.unit_cost_at_sale) FROM sale_items i WHERE i.transaction_id = s.transaction_id)),0) AS cost
-		FROM selected s WHERE `+historyPeriod("s.transaction_date_and_time")+`
+			coalesce(sum(line.cost),0) AS cost, coalesce(bool_or(line.unknown),false) AS unknown_cost
+		FROM selected s CROSS JOIN LATERAL (
+			SELECT sum(i.quantity*i.unit_cost_at_sale) AS cost,
+				count(*) = 0 OR bool_or(i.unit_cost_at_sale IS NULL) AS unknown
+			FROM sale_items i WHERE i.transaction_id=s.transaction_id
+		) line WHERE `+historyPeriod("s.transaction_date_and_time")+`
 	), paid AS (
 		SELECT coalesce(sum(p.payment_amount),0) AS value FROM selected s JOIN sale_payments p USING (transaction_id)
 		WHERE p.payment_status = 'confirmed' AND `+historyPeriod("p.payment_date_and_time")+`
@@ -183,7 +210,8 @@ func (s Service) historySummary(ctx context.Context, tx *sql.Tx, args []any, out
 		FROM selected s JOIN refunds r USING (transaction_id)
 		WHERE r.refund_status = 'confirmed' AND `+historyPeriod("r.refund_date_and_time")+`
 	), returned AS (
-		SELECT coalesce(sum(m.quantity_change*m.unit_cost),0) AS cost FROM stock_movements m
+		SELECT coalesce(sum(m.quantity_change*m.unit_cost),0) AS cost,
+			coalesce(bool_or(m.unit_cost IS NULL),false) AS unknown_cost FROM stock_movements m
 		JOIN refunds r ON r.refund_id::text = split_part(m.reference_number,':',2)
 		JOIN selected s ON s.transaction_id = r.transaction_id
 		WHERE m.movement_type = 'return' AND m.reference_number LIKE 'refund:%:issue:%'
@@ -193,7 +221,8 @@ func (s Service) historySummary(ctx context.Context, tx *sql.Tx, args []any, out
 		'total_transactions',sold.count,'average_transaction_value',sold.average::text,'outstanding_payments',round(sold.due,2)::text,
 		'total_refunds',round(credited.value,2)::text,'total_collected',round(paid.value - credited.value,2)::text,
 		'net_sales',round(sold.gross-sold.discount-credited.value+credited.tax,2)::text,
-		'gross_profit',round(sold.gross-sold.discount-credited.value+credited.tax-sold.cost+returned.cost,2)::text)
+		'gross_profit',CASE WHEN NOT (sold.unknown_cost OR returned.unknown_cost)
+			THEN round(sold.gross-sold.discount-credited.value+credited.tax-sold.cost+returned.cost,2)::text END)
 	FROM sold,paid,credited,returned`, args...), out)
 }
 
