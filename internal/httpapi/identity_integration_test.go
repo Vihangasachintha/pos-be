@@ -66,7 +66,7 @@ func testIdentityWithSales(t *testing.T, legacy map[int64]string) identityFixtur
 	owner := stdlib.OpenDB(*config)
 	t.Cleanup(func() { owner.Close() })
 	applied, err := database.Migrate(ctx, owner, migrations.Files)
-	if err != nil || len(applied) != 12 {
+	if err != nil || len(applied) != 13 {
 		t.Fatalf("fresh migration: applied %d versions, error %v", len(applied), err)
 	}
 

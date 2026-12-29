@@ -293,7 +293,12 @@ func TestMigrationLifecycle(t *testing.T) {
 		VALUES ($1,'UPGRADE-0001',now(),'pending','unpaid',100,0,0,0,0,100,0,0,100)`, invoiceID); err != nil {
 		t.Fatal(err)
 	}
-	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	refundSQL, err := migrations.Files.ReadFile("00012_refunds.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["00012_refunds.sql"] = &fstest.MapFile{Data: refundSQL}
+	upgrade, err = database.Migrate(ctx, db, files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("refund upgrade: applied %d, error %v", len(upgrade), err)
 	}
@@ -304,9 +309,22 @@ func TestMigrationLifecycle(t *testing.T) {
 		AND grand_total = 100)`, invoiceID).Scan(&valid); err != nil || !valid {
 		t.Fatalf("refund upgrade must preserve the existing invoice: %t, %v", valid, err)
 	}
+	upgrade, err = database.Migrate(ctx, db, migrations.Files)
+	if err != nil || len(upgrade) != 1 {
+		t.Fatalf("expense and notification upgrade: applied %d, error %v", len(upgrade), err)
+	}
+	assertVersion(13)
+	for _, name := range []string{"expenses", "notification_settings", "notifications"} {
+		assertTable(name, true)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT FROM sales WHERE transaction_id=$1 AND grand_total=100)
+		AND EXISTS (SELECT FROM stock_receipts WHERE stock_receipt_id=$2)
+		AND NOT EXISTS (SELECT FROM notifications)`, invoiceID, receiptID).Scan(&valid); err != nil || !valid {
+		t.Fatalf("M09 upgrade must preserve sale and stock facts and leave delivery to the worker: %t, %v", valid, err)
+	}
 	repeat, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(repeat) != 0 {
-		t.Fatalf("repeated refund upgrade: applied %d, error %v", len(repeat), err)
+		t.Fatalf("repeated M09 upgrade: applied %d, error %v", len(repeat), err)
 	}
 	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
 }

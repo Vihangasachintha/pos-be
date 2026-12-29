@@ -107,7 +107,11 @@ jobs:
           go test -race -count=1 -tags=integration ./...
           "$RUNNER_TEMP/superpos" serve &
           api_pid=$!
-          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          cleanup() {
+            if [[ -n "${worker_pid:-}" ]]; then kill "$worker_pid" 2>/dev/null || true; fi
+            kill "$api_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8080/readyz
           if [[ "$CHECK_BROWSER" == true ]]; then
             export SUPERPOS_E2E_USERNAME=m02.browser
@@ -117,6 +121,9 @@ jobs:
             echo "::add-mask::$SUPERPOS_E2E_PASSWORD"
             printf '%s\n' "$SUPERPOS_E2E_PASSWORD" | "$RUNNER_TEMP/superpos" bootstrap "$SUPERPOS_E2E_USERNAME" "Example Administrator"
             printf '%s\n' "$SUPERPOS_E2E_PASSWORD" | "$RUNNER_TEMP/superpos" admin-add "$SUPERPOS_E2E_CATALOGUE_USERNAME" "Catalogue Example Administrator"
+            "$RUNNER_TEMP/superpos" worker &
+            worker_pid=$!
+            export SUPERPOS_E2E_ALERT_WORKER=1
             (cd ../fe && npm run test:browser)
           fi
       - name: Stop isolated PostgreSQL

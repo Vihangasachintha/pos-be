@@ -1,4 +1,4 @@
-package sales
+package database
 
 import (
 	"context"
@@ -7,13 +7,11 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5/pgconn"
-
-	"herathsuperpos/backend/internal/database"
 )
 
-func command[T any](ctx context.Context, db *sql.DB, operation, actor, key string, input any,
+func RunCommand[T any](ctx context.Context, db *sql.DB, operation, actor, key string, input any,
 	post func(*sql.Tx, string) (T, string, error)) (T, bool, error) {
-	digest, err := database.Revision(input)
+	digest, err := Revision(input)
 	var out T
 	if err != nil {
 		return out, false, err
@@ -36,7 +34,7 @@ func runCommand[T any](ctx context.Context, db *sql.DB, operation, actor, key, d
 		return out, false, err
 	}
 	defer tx.Rollback()
-	id, replay, err := database.ClaimCommand(ctx, tx, operation, key, actor, digest)
+	id, replay, err := ClaimCommand(ctx, tx, operation, key, actor, digest)
 	if err != nil {
 		return out, false, err
 	}
@@ -59,7 +57,7 @@ func runCommand[T any](ctx context.Context, db *sql.DB, operation, actor, key, d
 	if err != nil {
 		return out, false, err
 	}
-	if err := database.ExpectOne(tx.ExecContext(ctx, `UPDATE command_receipts SET completed_at = clock_timestamp(),
+	if err := ExpectOne(tx.ExecContext(ctx, `UPDATE command_receipts SET completed_at = clock_timestamp(),
 		result_id = $3, result_payload = $4 WHERE operation = $1 AND request_key = $2 AND completed_at IS NULL`,
 		operation, key, resultID, payload)); err != nil {
 		return out, false, err

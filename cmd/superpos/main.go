@@ -14,8 +14,10 @@ import (
 	"os/signal"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
+	"herathsuperpos/backend/internal/alerts"
 	"herathsuperpos/backend/internal/database"
 	"herathsuperpos/backend/internal/httpapi"
 	"herathsuperpos/backend/internal/identity"
@@ -24,7 +26,7 @@ import (
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Args[1:]); err != nil {
 		slog.Error(err.Error())
@@ -33,7 +35,7 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
-	const usage = "usage: superpos serve | migrate | bootstrap USERNAME FULL_NAME | admin-add USERNAME FULL_NAME | admin-status USERNAME STATUS"
+	const usage = "usage: superpos serve | worker | migrate | bootstrap USERNAME FULL_NAME | admin-add USERNAME FULL_NAME | admin-status USERNAME STATUS"
 	if len(args) == 3 {
 		switch args[0] {
 		case "bootstrap", "admin-add", "admin-status":
@@ -46,6 +48,14 @@ func run(ctx context.Context, args []string) error {
 	switch args[0] {
 	case "serve":
 		return serve(ctx)
+	case "worker":
+		url := os.Getenv("SUPERPOS_DATABASE_URL")
+		db, err := database.Open(url)
+		if err != nil {
+			return err
+		}
+		defer db.Close()
+		return alerts.New(db).Run(ctx, url)
 	case "migrate":
 		db, err := database.Open(os.Getenv("SUPERPOS_MIGRATION_URL"))
 		if err != nil {

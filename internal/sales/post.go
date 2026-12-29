@@ -30,7 +30,7 @@ func (s Service) Post(ctx context.Context, actor, trace, key string, in Input) (
 	if err != nil {
 		return Posted{}, false, err
 	}
-	return command(ctx, s.db, "post_sale", actor, key, in, func(tx *sql.Tx, id string) (Posted, string, error) {
+	return database.RunCommand(ctx, s.db, "post_sale", actor, key, in, func(tx *sql.Tx, id string) (Posted, string, error) {
 		out, err := s.post(ctx, tx, actor, trace, id, in)
 		return out, id, err
 	})

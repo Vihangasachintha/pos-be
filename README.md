@@ -82,6 +82,10 @@ The loopback HTTP launcher applies pending migrations and enables the [P11 sales
 
 Apply migration 00012 before starting the sales-enabled development API. Open **Sales history** in the signed-in Angular sidebar. The history and invoice pages use the [sales history contract](contracts/sales-history.openapi.json), and later collections use the P11 payment operation. Refund preview quotes the available credit from the invoice and its remaining entitlement. A refund group reserves all its legs in one transaction. Record an unresolved external leg as pending and resolve it after checking the originating channel. [Operator workflow](docs/superpos/M08_SALES_HISTORY.md)
 
+## Expenses and alerts
+
+Apply migration 00013 before using **Expenses** and **Notifications**. Start the development alert worker separately with `./start-backend.ps1 -Worker` after reconciling opening data. On a managed host, run `superpos worker` with the runtime database connection. [Operator and worker guide](docs/superpos/M09_EXPENSES_ALERTS.md)
+
 ## Verification
 
 From `be`, prepare PostgreSQL and set the test database URL in the current PowerShell session before running the backend checks.
@@ -97,7 +101,7 @@ go test -v -count=1 -tags=integration ./...
 go build -o bin/superpos.exe ./cmd/superpos
 ```
 
-The integration tests create disposable schemas in `superpos_test` and use temporary image storage. They exercise clean install, repeat, rollback, forward upgrades, and the identity, administration, catalogue and inventory APIs using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite. The scheduled alert entry point belongs to M09.
+The integration tests create disposable schemas in `superpos_test` and use temporary image storage. They exercise clean install, repeat, rollback, forward upgrades and the workflows through M09 using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite.
 
 ## Integration with the frontend
 

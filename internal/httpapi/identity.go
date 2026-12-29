@@ -73,6 +73,7 @@ func newApplication(db *sql.DB, service *identity.Service, origin, imageDirector
 	registerAdministration(mux, db, api)
 	registerCatalogue(mux, db, api, catalogue.ImageStore{Directory: imageDirectory})
 	registerInventory(mux, db, api)
+	registerExpensesAndAlerts(mux, db, api)
 	if register != nil {
 		register(mux, api)
 	}
@@ -305,6 +306,8 @@ func writeIdentityError(w http.ResponseWriter, id string, err error) {
 		status, body.Code, body.Field = http.StatusUnprocessableEntity, "field_hidden", string(hidden)
 	case errors.Is(err, database.ErrStale):
 		status, body.Code = http.StatusConflict, "stale_revision"
+	case errors.Is(err, database.ErrCommandKey):
+		status, body.Code = http.StatusConflict, "command_key_conflict"
 	case errors.As(err, &staleStock):
 		status, body.Code, body.CurrentQuantity = http.StatusConflict, "stale_stock_quantity", staleStock.Current
 	case errors.Is(err, inventory.ErrLocationRequired):

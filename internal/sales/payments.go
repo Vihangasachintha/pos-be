@@ -36,7 +36,7 @@ func (s Service) Collect(ctx context.Context, actor, trace, key, saleID string, 
 		Sale    string
 		Payment Payment
 	}{saleID, p}
-	return command(ctx, s.db, "collect_sale_payment", actor, key, input, func(tx *sql.Tx, id string) (PaymentReceipt, string, error) {
+	return database.RunCommand(ctx, s.db, "collect_sale_payment", actor, key, input, func(tx *sql.Tx, id string) (PaymentReceipt, string, error) {
 		out, err := s.collect(ctx, tx, actor, trace, saleID, id, p)
 		return out, out.ID, err
 	})

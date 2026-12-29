@@ -1,5 +1,6 @@
 param(
     [switch]$MigrateOnly,
+    [switch]$Worker,
     [ValidateSet('bootstrap', 'admin-add', 'admin-status', 'seed-dev-admin')]
     [string]$AdminCommand,
     [string]$Username,
@@ -12,6 +13,9 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($AdminCommand -and ($MigrateOnly -or -not $Username)) {
     throw 'Use -AdminCommand with -Username to run one administrator maintenance command.'
+}
+if ($Worker -and ($MigrateOnly -or $AdminCommand)) {
+    throw 'Run -Worker separately after migration and reconciliation.'
 }
 if ($AdminCommand -eq 'admin-status' -and -not $Status) {
     throw 'Supply -Status when setting an administrator status.'
@@ -88,6 +92,10 @@ try {
     $originalDevelopmentSales = $env:SUPERPOS_ENABLE_DEVELOPMENT_SALES
     try {
         $env:SUPERPOS_DATABASE_URL = "postgres://superpos_app:$runtimePassword@$address/superpos_dev?sslmode=disable"
+        if ($Worker) {
+            go run ./cmd/superpos worker
+            exit $LASTEXITCODE
+        }
         if (-not $env:SUPERPOS_APP_ORIGIN) {
             $env:SUPERPOS_APP_ORIGIN = 'http://localhost:4200'
             $env:SUPERPOS_ALLOW_LOCAL_HTTP = '1'

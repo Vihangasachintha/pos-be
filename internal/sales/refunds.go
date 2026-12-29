@@ -67,7 +67,7 @@ func (s Service) ReserveRefund(ctx context.Context, actor, trace, key, saleID st
 		SaleID string
 		Input  RefundInput
 	}{saleID, in}
-	return command(ctx, s.db, "reserve_refund", actor, key, input, func(tx *sql.Tx, group string) (RefundResult, string, error) {
+	return database.RunCommand(ctx, s.db, "reserve_refund", actor, key, input, func(tx *sql.Tx, group string) (RefundResult, string, error) {
 		out, err := s.reserveRefund(ctx, tx, actor, trace, saleID, group, in)
 		return out, group, err
 	})
@@ -217,7 +217,7 @@ func (s Service) ResolveRefund(ctx context.Context, actor, trace, key, saleID, l
 		Sale, Leg string
 		Change    Settlement
 	}{saleID, legID, change}
-	return command(ctx, s.db, op, actor, key, input, func(tx *sql.Tx, _ string) (RefundResult, string, error) {
+	return database.RunCommand(ctx, s.db, op, actor, key, input, func(tx *sql.Tx, _ string) (RefundResult, string, error) {
 		out, id, err := s.resolveRefund(ctx, tx, actor, trace, saleID, legID, change, replace)
 		return out, id, err
 	})
