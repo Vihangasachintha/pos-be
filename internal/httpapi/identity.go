@@ -74,6 +74,8 @@ func newApplication(db *sql.DB, service *identity.Service, origin, imageDirector
 	registerCatalogue(mux, db, api, catalogue.ImageStore{Directory: imageDirectory})
 	registerInventory(mux, db, api)
 	registerExpensesAndAlerts(mux, db, api)
+	registerSalesReporting(mux, db, api, register == nil)
+	registerDashboard(mux, db, api)
 	if register != nil {
 		register(mux, api)
 	}

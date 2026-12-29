@@ -94,6 +94,17 @@
             }
           },
           {
+            "name": "sale_status",
+            "in": "query",
+            "description": "Restrict rows to posted invoices.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "posted"
+              ]
+            }
+          },
+          {
             "name": "discount_applied",
             "in": "query",
             "required": false,
@@ -775,7 +786,9 @@
             "type": "string",
             "format": "uuid"
           },
-          "walk_in": { "type": "boolean" },
+          "walk_in": {
+            "type": "boolean"
+          },
           "invoice_number": {
             "type": "string"
           },
@@ -1461,6 +1474,10 @@
             "items": {
               "$ref": "#/components/schemas/RefundRecord"
             }
+          },
+          "read_only": {
+            "type": "boolean",
+            "description": "Payment and refund commands are disabled for this server."
           }
         },
         "required": [

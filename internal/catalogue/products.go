@@ -338,8 +338,14 @@ func (c Catalogue) Products(ctx context.Context, f ProductFilter) (ProductPage, 
 		AND (nullif($8, '')::uuid IS NULL OR p.brand_id = nullif($8, '')::uuid)`
 	args := []any{q, sku, barcode, names, f.Status, f.StockStatus, f.Category, f.Brand}
 	out := ProductPage{Items: []Product{}}
-	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM products p"+stockJoin+where, args...).Scan(&out.Total); err != nil {
-		return out, err
+	var countErr error
+	if q == "" && f.Status == "" && f.StockStatus == "" && f.Category == "" && f.Brand == "" {
+		out.Total, countErr = ProductCount(ctx, tx)
+	} else {
+		countErr = tx.QueryRowContext(ctx, "SELECT count(*) FROM products p"+stockJoin+where, args...).Scan(&out.Total)
+	}
+	if countErr != nil {
+		return out, countErr
 	}
 	rank, cursor, _ := strings.Cut(f.Cursor, ":")
 	rows, err := tx.QueryContext(ctx, "SELECT "+productSelect+productLabels+", "+stockColumns+", "+exact+productJoins+stockJoin+where+
@@ -375,6 +381,12 @@ func (c Catalogue) Products(ctx context.Context, f ProductFilter) (ProductPage, 
 		return out, err
 	}
 	return out, tx.Commit()
+}
+
+func ProductCount(ctx context.Context, tx *sql.Tx) (int, error) {
+	var count int
+	err := tx.QueryRowContext(ctx, "SELECT count(*) FROM products").Scan(&count)
+	return count, err
 }
 
 func cleanText(key, value string, limit int, multiline bool) (*string, error) {

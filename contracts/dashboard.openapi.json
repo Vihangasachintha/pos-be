@@ -1,0 +1,531 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Herath SuperPOS Dashboard",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/dashboard": {
+      "get": {
+        "operationId": "getDashboard",
+        "summary": "Read dashboard panels in one committed snapshot",
+        "description": "Omit panel to read all four sources in one repeatable-read snapshot. A failed panel returns unavailable with the request ID while other panels remain usable. Retry a single panel with the panel query parameter. Business days use Asia/Colombo.",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "developmentSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "panel",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sales",
+                "catalogue",
+                "stock",
+                "expenses"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard snapshot or single panel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid panel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-superpos_session"
+      },
+      "developmentSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "superpos_session"
+      }
+    },
+    "schemas": {
+      "Labels": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "si": {
+            "type": "string"
+          },
+          "ta": {
+            "type": "string"
+          }
+        }
+      },
+      "SaleRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "transaction_date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "transaction_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "grand_total": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "payment_method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cash",
+              "card",
+              "qr",
+              "bank_transfer",
+              "split",
+              null
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "RestockingRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_name": {
+            "$ref": "#/components/schemas/Labels"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "available_stock": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]{1,6})?$"
+          },
+          "minimum_stock_quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]{1,6})?$"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "ExpiringRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_name": {
+            "$ref": "#/components/schemas/Labels"
+          },
+          "batch_number": {
+            "type": "string"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "days_until_expiry": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining_quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]{1,6})?$"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "batch_id"
+        ]
+      },
+      "ExpenseRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expense_description": {
+            "type": "string"
+          },
+          "expense_amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "due_status": {
+            "type": "string",
+            "enum": [
+              "due_soon",
+              "due_today"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "Sales": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "daily_revenue": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "daily_transactions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recent_sales": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleRow"
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "recent_sales"
+        ]
+      },
+      "Catalogue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total_products": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_categories": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_suppliers": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Stock": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "products_near_expiry": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "restocking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestockingRow"
+            },
+            "maxItems": 5
+          },
+          "expiring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpiringRow"
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "restocking",
+          "expiring"
+        ]
+      },
+      "Expenses": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "daily_expenses": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "expenses_due_soon": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue_expenses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "upcoming_expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseRow"
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "upcoming_expenses"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "request_id"
+        ]
+      },
+      "SalesPanel": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/Sales"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "CataloguePanel": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/Catalogue"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "StockPanel": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/Stock"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "ExpensesPanel": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/Expenses"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "business_day": {
+            "type": "string",
+            "format": "date"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/SalesPanel"
+          },
+          "catalogue": {
+            "$ref": "#/components/schemas/CataloguePanel"
+          },
+          "stock": {
+            "$ref": "#/components/schemas/StockPanel"
+          },
+          "expenses": {
+            "$ref": "#/components/schemas/ExpensesPanel"
+          }
+        },
+        "required": [
+          "as_of",
+          "business_day",
+          "request_id"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ]
+}

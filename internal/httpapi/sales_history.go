@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"regexp"
@@ -12,12 +13,18 @@ import (
 	"herathsuperpos/backend/internal/sales"
 )
 
+func registerSalesReporting(mux *http.ServeMux, db *sql.DB, auth identityRoutes, readOnly bool) {
+	api := saleRoutes{Service: sales.New(db, nil), readOnly: readOnly}
+	mux.HandleFunc("GET /api/v1/sales", auth.salesRoute(api.history, false))
+	mux.HandleFunc("GET /api/v1/sales/{id}", auth.salesRoute(api.detail, false))
+}
+
 var historyMoney = regexp.MustCompile(`^(0|[1-9][0-9]{0,15})\.[0-9]{2}$`)
 
 func (api saleRoutes) history(w http.ResponseWriter, r *http.Request, _, _ string) error {
 	q, limit, err := stockQuery(r.URL.RawQuery, nil, []string{"date_from", "date_to"}, map[string][]string{
 		"payment_method": {"cash", "card", "qr", "bank_transfer"}, "payment_status": {"unpaid", "partial", "paid"},
-		"discount_applied": {"yes", "no"},
+		"discount_applied": {"yes", "no"}, "sale_status": {"posted"},
 	}, "q", "time_from", "time_to", "total_min", "total_max")
 	if err != nil || !dateRange(q, "date_from", "date_to") {
 		return errRequest
@@ -41,7 +48,7 @@ func (api saleRoutes) history(w http.ResponseWriter, r *http.Request, _, _ strin
 	}
 	out, err := api.History(r.Context(), sales.HistoryQuery{Search: q.Get("q"), From: q.Get("date_from"), To: q.Get("date_to"),
 		TimeFrom: from, TimeTo: to, Method: q.Get("payment_method"), Status: q.Get("payment_status"), Discount: q.Get("discount_applied"),
-		Min: min, Max: max, Cursor: q.Get("cursor"), Limit: limit})
+		Min: min, Max: max, PostedOnly: q.Get("sale_status") == "posted", Cursor: q.Get("cursor"), Limit: limit})
 	if err == nil {
 		writeJSON(w, http.StatusOK, out)
 	}
@@ -55,6 +62,7 @@ func (api saleRoutes) detail(w http.ResponseWriter, r *http.Request, _, _ string
 	}
 	out, err := api.Detail(r.Context(), strings.ToLower(id))
 	if err == nil {
+		out.ReadOnly = api.readOnly
 		writeJSON(w, http.StatusOK, out)
 	}
 	return err

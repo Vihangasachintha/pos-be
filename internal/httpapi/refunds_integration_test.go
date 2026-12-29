@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"herathsuperpos/backend/internal/identity"
+	"herathsuperpos/backend/internal/reporting"
 	"herathsuperpos/backend/internal/sales"
 )
 
@@ -70,6 +71,21 @@ func TestSalesHistoryColomboDatesCoverageAndStablePages(t *testing.T) {
 	expectSaleResponse(t, readSales(t, f, cookie, "/api/v1/sales/"+invoices[0].ID), 200, "", &detail)
 	if detail.Customer["membership_number"] != "00022" || detail.Customer["customer_mobile_number"] != "0712987654" {
 		t.Fatalf("current customer: %+v", detail)
+	}
+
+	// Keep this test repeatable on any date and put one invoice on each side of the store cutoff.
+	if _, err := f.owner.Exec(`UPDATE sales SET transaction_date_and_time =
+        (date_trunc('day', now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo') -
+        CASE WHEN transaction_id=$1 THEN interval '1 microsecond' ELSE interval '0' END`, invoices[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	var board reporting.Dashboard
+	adminRequest(t, f, cookie, "GET", "/dashboard?panel=sales", nil, 200, &board)
+	today := read("limit=1&sale_status=posted&date_from=" + board.BusinessDay + "&date_to=" + board.BusinessDay)
+	if board.Sales.Data == nil || string(board.Sales.Data.Transactions) != "1" ||
+		string(board.Sales.Data.Revenue) != `"140.00"` || len(today.Items) != 1 ||
+		today.Items[0]["id"] != invoices[1].ID || today.Summary["net_sales"] != "140.00" {
+		t.Fatalf("Colombo midnight dashboard and sales scope differ: %+v, %+v", board.Sales, today)
 	}
 }
 

@@ -1,0 +1,552 @@
+{
+  "Page fields": [
+    {
+      "page": "Products",
+      "section": "Product form",
+      "first": 6,
+      "last": 24,
+      "views": [
+        "product-editor.html",
+        "product-editor.ts"
+      ]
+    },
+    {
+      "page": "Products",
+      "section": "Batch entry",
+      "first": 25,
+      "last": 32,
+      "views": [
+        "product-editor.html",
+        "product-editor.ts",
+        "receive-stock.html",
+        "receive-stock.ts",
+        "stock-receipt.html",
+        "stock-receipt.ts"
+      ]
+    },
+    {
+      "page": "Products",
+      "section": "Product list",
+      "first": 33,
+      "last": 43,
+      "views": [
+        "products.html",
+        "products.ts"
+      ]
+    },
+    {
+      "page": "Products",
+      "section": "Search",
+      "first": 44,
+      "last": 46,
+      "views": [
+        "products.html",
+        "products.ts"
+      ]
+    },
+    {
+      "page": "Products",
+      "section": "Filters",
+      "first": 47,
+      "last": 50,
+      "views": [
+        "products.html",
+        "products.ts"
+      ]
+    },
+    {
+      "page": "Products",
+      "section": "Categories and brands",
+      "first": 51,
+      "last": 54,
+      "views": [
+        "catalogue-setup.ts",
+        "classification-directory.html",
+        "catalogue.generated.ts",
+        "catalogue.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Transaction details",
+      "first": 55,
+      "last": 60,
+      "views": [
+        "sale-detail.html",
+        "sale-detail.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Customer details",
+      "first": 61,
+      "last": 66,
+      "views": [
+        "sale-detail.html",
+        "sale-detail.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Purchased items",
+      "first": 67,
+      "last": 77,
+      "views": [
+        "sale-detail.html",
+        "sale-detail.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Billing summary",
+      "first": 78,
+      "last": 87,
+      "views": [
+        "sale-detail.html",
+        "sale-detail.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Payment details",
+      "first": 88,
+      "last": 94,
+      "views": [
+        "sale-detail.html",
+        "sale-detail.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Refund details",
+      "first": 95,
+      "last": 103,
+      "views": [
+        "sale-detail.html",
+        "sale-detail.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Sales history",
+      "first": 104,
+      "last": 115,
+      "views": [
+        "sales-history.generated.ts",
+        "sales-history.html",
+        "sales-history.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Search",
+      "first": 116,
+      "last": 121,
+      "views": [
+        "sales-history.generated.ts",
+        "sales-history.html",
+        "sales-history.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Filters",
+      "first": 122,
+      "last": 127,
+      "views": [
+        "sales-history.generated.ts",
+        "sales-history.html",
+        "sales-history.ts"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Summary cards",
+      "first": 128,
+      "last": 136,
+      "views": [
+        "sales-history.generated.ts",
+        "sales-history.html",
+        "sales-history.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Stock overview",
+      "first": 137,
+      "last": 149,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Stock details",
+      "first": 150,
+      "last": 169,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Stock receipt",
+      "first": 170,
+      "last": 179,
+      "views": [
+        "stock-receipt.html",
+        "stock-receipt.ts",
+        "receive-stock.html",
+        "receive-stock.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Storage locations",
+      "first": 180,
+      "last": 184,
+      "views": [
+        "stock-locations.html",
+        "stock-locations.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Stock movements",
+      "first": 185,
+      "last": 199,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Search",
+      "first": 200,
+      "last": 203,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Filters",
+      "first": 204,
+      "last": 212,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Summary cards",
+      "first": 213,
+      "last": 221,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ]
+    },
+    {
+      "page": "Suppliers",
+      "section": "Supplier form",
+      "first": 222,
+      "last": 232,
+      "views": [
+        "suppliers.html",
+        "suppliers.ts"
+      ]
+    },
+    {
+      "page": "Suppliers",
+      "section": "Supplier list",
+      "first": 233,
+      "last": 238,
+      "views": [
+        "suppliers.html",
+        "suppliers.ts"
+      ]
+    },
+    {
+      "page": "Suppliers",
+      "section": "Search",
+      "first": 239,
+      "last": 242,
+      "views": [
+        "suppliers.html",
+        "suppliers.ts"
+      ]
+    },
+    {
+      "page": "Expenses",
+      "section": "Expense form",
+      "first": 243,
+      "last": 250,
+      "views": [
+        "expenses.html",
+        "expenses.ts"
+      ]
+    },
+    {
+      "page": "Expenses",
+      "section": "Expense list",
+      "first": 251,
+      "last": 258,
+      "views": [
+        "expenses.html",
+        "expenses.ts"
+      ]
+    },
+    {
+      "page": "Expenses",
+      "section": "Filters",
+      "first": 259,
+      "last": 261,
+      "views": [
+        "expenses.html",
+        "expenses.ts"
+      ]
+    },
+    {
+      "page": "Expenses",
+      "section": "Summary cards",
+      "first": 262,
+      "last": 263,
+      "views": [
+        "expenses.html",
+        "expenses.ts"
+      ]
+    },
+    {
+      "page": "Account",
+      "section": "Profile",
+      "first": 264,
+      "last": 271,
+      "views": [
+        "account.html",
+        "account.ts"
+      ]
+    },
+    {
+      "page": "Notifications",
+      "section": "Alert settings",
+      "first": 272,
+      "last": 279,
+      "views": [
+        "notifications.html",
+        "notifications.ts"
+      ]
+    },
+    {
+      "page": "Notifications",
+      "section": "Notification list",
+      "first": 280,
+      "last": 288,
+      "views": [
+        "notifications.html",
+        "notifications.ts"
+      ]
+    },
+    {
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "first": 289,
+      "last": 297,
+      "views": [
+        "dashboard.generated.ts",
+        "dashboard.html",
+        "dashboard.ts"
+      ]
+    },
+    {
+      "page": "Dashboard",
+      "section": "Recent sales",
+      "first": 298,
+      "last": 302,
+      "views": [
+        "dashboard.generated.ts",
+        "dashboard.html",
+        "dashboard.ts"
+      ]
+    },
+    {
+      "page": "Dashboard",
+      "section": "Restocking",
+      "first": 303,
+      "last": 306,
+      "views": [
+        "dashboard.generated.ts",
+        "dashboard.html",
+        "dashboard.ts"
+      ]
+    },
+    {
+      "page": "Dashboard",
+      "section": "Expiring products",
+      "first": 307,
+      "last": 311,
+      "views": [
+        "dashboard.generated.ts",
+        "dashboard.html",
+        "dashboard.ts"
+      ]
+    },
+    {
+      "page": "Dashboard",
+      "section": "Upcoming expenses",
+      "first": 312,
+      "last": 315,
+      "views": [
+        "dashboard.generated.ts",
+        "dashboard.html",
+        "dashboard.ts"
+      ]
+    }
+  ],
+  "Calculated fields": [
+    {
+      "page": "Dashboard",
+      "section": "Summary cards",
+      "first": 6,
+      "last": 14,
+      "views": [
+        "dashboard.generated.ts",
+        "dashboard.html",
+        "dashboard.ts"
+      ],
+      "services": [
+        "internal/reporting/dashboard.go",
+        "internal/inventory/stock_report.go",
+        "internal/catalogue/products.go",
+        "internal/catalogue/classifications.go",
+        "internal/catalogue/suppliers.go",
+        "internal/expenses/register.go",
+        "internal/sales/history.go"
+      ]
+    },
+    {
+      "page": "Products",
+      "section": "Product details",
+      "first": 15,
+      "last": 18,
+      "views": [
+        "products.html",
+        "products.ts",
+        "product-editor.html",
+        "product-editor.ts"
+      ],
+      "services": [
+        "internal/catalogue/products.go",
+        "internal/catalogue/pricing.go"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Summary cards",
+      "first": 19,
+      "last": 27,
+      "views": [
+        "sales-history.generated.ts",
+        "sales-history.html",
+        "sales-history.ts"
+      ],
+      "services": [
+        "internal/sales/history.go"
+      ]
+    },
+    {
+      "page": "Sales",
+      "section": "Invoice details",
+      "first": 28,
+      "last": 32,
+      "views": [
+        "sale-detail.html",
+        "sale-detail.ts"
+      ],
+      "services": [
+        "internal/sales/history.go"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Summary cards",
+      "first": 33,
+      "last": 41,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ],
+      "services": [
+        "internal/inventory/overview.go"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Stock overview",
+      "first": 42,
+      "last": 47,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ],
+      "services": [
+        "internal/inventory/overview.go"
+      ]
+    },
+    {
+      "page": "Inventory",
+      "section": "Batch details",
+      "first": 48,
+      "last": 50,
+      "views": [
+        "stock-controls.generated.ts",
+        "stock-controls.html",
+        "stock-controls.ts"
+      ],
+      "services": [
+        "internal/inventory/overview.go"
+      ]
+    },
+    {
+      "page": "Expenses",
+      "section": "Summary cards",
+      "first": 51,
+      "last": 52,
+      "views": [
+        "expenses.html",
+        "expenses.ts"
+      ],
+      "services": [
+        "internal/expenses/register.go",
+        "internal/expenses/expenses.go"
+      ]
+    },
+    {
+      "page": "Expenses",
+      "section": "Expense details",
+      "first": 53,
+      "last": 53,
+      "views": [
+        "expenses.html",
+        "expenses.ts"
+      ],
+      "services": [
+        "internal/expenses/register.go",
+        "internal/expenses/expenses.go"
+      ]
+    }
+  ]
+}

@@ -90,6 +90,16 @@ func (d Directory) columns() string {
 	return d.id + ", " + strings.Join(d.keys, ", ")
 }
 
+func (d Directory) count(ctx context.Context, tx *sql.Tx) (int, error) {
+	var count int
+	err := tx.QueryRowContext(ctx, "SELECT count(*) FROM "+d.table).Scan(&count)
+	return count, err
+}
+
+func CategoryCount(ctx context.Context, tx *sql.Tx) (int, error) {
+	return Categories.count(ctx, tx)
+}
+
 func (c Catalogue) Directory(ctx context.Context, d Directory, filter Filter) (DirectoryPage, error) {
 	tx, v, err := c.read(ctx)
 	if err != nil {
@@ -108,8 +118,14 @@ func (c Catalogue) Directory(ctx context.Context, d Directory, filter Filter) (D
 	}
 	where := " FROM " + d.table + " WHERE ($1 = '' OR " + strings.Join(terms, " OR ") + ")"
 	q := strings.TrimSpace(filter.Query)
-	if err := tx.QueryRowContext(ctx, "SELECT count(*)"+where, q).Scan(&out.Total); err != nil {
-		return out, err
+	var countErr error
+	if q == "" {
+		out.Total, countErr = d.count(ctx, tx)
+	} else {
+		countErr = tx.QueryRowContext(ctx, "SELECT count(*)"+where, q).Scan(&out.Total)
+	}
+	if countErr != nil {
+		return out, countErr
 	}
 	rows, err := tx.QueryContext(ctx, "SELECT "+d.columns()+where+
 		" AND ($2::uuid IS NULL OR "+d.id+" > $2) ORDER BY "+d.id+" LIMIT $3", q, filter.Cursor, filter.Limit+1)

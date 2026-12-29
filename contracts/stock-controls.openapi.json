@@ -697,7 +697,10 @@
             "name": "Origin",
             "in": "header",
             "required": true,
-            "schema": { "type": "string", "format": "uri" }
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
           }
         ],
         "requestBody": {
@@ -810,7 +813,10 @@
             "name": "Origin",
             "in": "header",
             "required": true,
-            "schema": { "type": "string", "format": "uri" }
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
           },
           {
             "name": "Idempotency-Key",
@@ -1130,6 +1136,10 @@
           "business_day": {
             "type": "string",
             "format": "date"
+          },
+          "warning_days": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [

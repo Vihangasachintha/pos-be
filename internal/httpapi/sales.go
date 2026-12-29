@@ -18,31 +18,36 @@ import (
 	"herathsuperpos/backend/internal/sales"
 )
 
-type saleRoutes struct{ sales.Service }
+type saleRoutes struct {
+	sales.Service
+	readOnly bool
+}
 
 func registerSales(mux *http.ServeMux, db *sql.DB, auth identityRoutes, legacy map[int64]string) {
-	api := saleRoutes{sales.New(db, legacy)}
+	api := saleRoutes{Service: sales.New(db, legacy)}
 	handle := func(pattern string, next adminHandler, legacyReply bool) {
-		mux.HandleFunc(pattern, auth.routeWithErrors(func(w http.ResponseWriter, r *http.Request, trace string) error {
-			profile, err := auth.service.Profile(r.Context(), auth.token(r), trace)
-			if err != nil {
-				return err
-			}
-			return next(w, r, profile.AdminID, trace)
-		}, func(w http.ResponseWriter, trace string, err error) {
-			writeSaleError(w, trace, err, legacyReply)
-		}))
+		mux.HandleFunc(pattern, auth.salesRoute(next, legacyReply))
 	}
 	handle("POST /api/v1/sales", api.postSale, false)
 	handle("POST /api/v1/sales/{id}/payments", api.collect, false)
-	handle("GET /api/v1/sales", api.history, false)
-	handle("GET /api/v1/sales/{id}", api.detail, false)
 	handle("POST /api/v1/sales/{id}/refund-preview", api.previewRefund, false)
 	handle("POST /api/v1/sales/{id}/refunds", api.reserveRefund, false)
 	handle("POST /api/v1/sales/{id}/refunds/{leg}/settlement", api.resolveRefund, false)
 	if len(legacy) > 0 {
 		handle("POST /api/sales", api.legacySale, true)
 	}
+}
+
+func (auth identityRoutes) salesRoute(next adminHandler, legacyReply bool) http.HandlerFunc {
+	return auth.routeWithErrors(func(w http.ResponseWriter, r *http.Request, trace string) error {
+		profile, err := auth.service.Profile(r.Context(), auth.token(r), trace)
+		if err != nil {
+			return err
+		}
+		return next(w, r, profile.AdminID, trace)
+	}, func(w http.ResponseWriter, trace string, err error) {
+		writeSaleError(w, trace, err, legacyReply)
+	})
 }
 
 func saleKey(r *http.Request) (string, error) {

@@ -10,7 +10,7 @@ If a save has an uncertain result, use **Retry** on the saved request. The tab u
 
 ## Inbox and preferences
 
-Choose **Notifications** and save the alerts you want to receive. Development defaults are opt-in, with a 30-day expiry warning and a 7-day bill warning. Production choices require owner review. The notification language is independent of the current display language. If a language is disabled in store settings, alerts fall back to the enabled store default. A zero expiry warning gives no advance notice. Turn on expiry-date alerts to receive a notice on the date itself.
+Choose **Notifications** and save the alerts you want to receive. Development defaults are opt-in, with a 30-day expiry warning and a 7-day bill warning. Production choices require owner review. The notification language is independent of the current display language. If a language is disabled in store settings, alerts fall back to the enabled store default. A zero expiry warning gives no advance notice. Turn on expiry-date alerts to receive a notice on the date itself. The expiry and bill warning windows also scope Dashboard counts and their filtered destinations. [Dashboard reconciliation](M10_DASHBOARD.md)
 
 An active notice links to the expense or to inventory details for its product or batch. **Mark as read** acknowledges the notice. Use **Resolved** to review past conditions. Low-stock notices resolve after stock rises above the minimum or the SKU is deactivated. Expiry notices apply to batches with physical stock and resolve on depletion or an expiry correction. The bill reminder advances from due soon to due today to overdue and resolves when the bill is paid or its deadline is changed outside the warning period.
 

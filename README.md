@@ -86,6 +86,10 @@ Apply migration 00012 before starting the sales-enabled development API. Open **
 
 Apply migration 00013 before using **Expenses** and **Notifications**. Start the development alert worker separately with `./start-backend.ps1 -Worker` after reconciling opening data. On a managed host, run `superpos worker` with the runtime database connection. [Operator and worker guide](docs/superpos/M09_EXPENSES_ALERTS.md)
 
+## Dashboard
+
+Open **Dashboard** in the signed-in sidebar. The report uses the current Asia/Colombo business day and committed records. Card links open the matching filtered list. Sales history is available for read-only review when the server runs with sales commands disabled. [Dashboard operator and administrator guide](docs/superpos/M10_DASHBOARD.md)
+
 ## Verification
 
 From `be`, prepare PostgreSQL and set the test database URL in the current PowerShell session before running the backend checks.
@@ -101,7 +105,7 @@ go test -v -count=1 -tags=integration ./...
 go build -o bin/superpos.exe ./cmd/superpos
 ```
 
-The integration tests create disposable schemas in `superpos_test` and use temporary image storage. They exercise clean install, repeat, rollback, forward upgrades and the workflows through M09 using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite.
+The integration tests create disposable schemas in `superpos_test` and use temporary image storage. They exercise clean install, repeat, rollback, forward upgrades and the workflows through M10 using the restricted runtime role. Use the Compose-created test database and migrator account for these checks. Run `go test -race -count=1 -tags=integration ./...` for the concurrency suite.
 
 ## Integration with the frontend
 

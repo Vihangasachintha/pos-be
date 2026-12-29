@@ -119,6 +119,16 @@ const supplierFilter = ` FROM suppliers WHERE ($1 = '' OR supplier_status = $1)
 		OR ($5 AND strpos(lower(email_address), lower($2)) > 0)
 		OR ($6 AND $7 <> '' AND strpos(regexp_replace(phone_number, '[^0-9]', '', 'g'), $7) > 0))`
 
+func countSuppliers(ctx context.Context, tx *sql.Tx, args []any) (int, error) {
+	var count int
+	err := tx.QueryRowContext(ctx, "SELECT count(*)"+supplierFilter, args...).Scan(&count)
+	return count, err
+}
+
+func ActiveSupplierCount(ctx context.Context, tx *sql.Tx) (int, error) {
+	return countSuppliers(ctx, tx, []any{"active", "", false, false, false, false, ""})
+}
+
 func (s Suppliers) List(ctx context.Context, filter Filter) (Page, error) {
 	return s.list(ctx, filter, false)
 }
@@ -159,7 +169,7 @@ func (s Suppliers) list(ctx context.Context, filter Filter, lookup bool) (Page, 
 	args := []any{filter.Status, query, visibility.Enabled("supplier_name"), visibility.Enabled("company_name"),
 		!lookup && visibility.Enabled("email_address"), !lookup && visibility.Enabled("phone_number"), digits}
 	out := Page{Items: []Supplier{}}
-	if err := tx.QueryRowContext(ctx, "SELECT count(*)"+supplierFilter, args...).Scan(&out.Total); err != nil {
+	if out.Total, err = countSuppliers(ctx, tx, args); err != nil {
 		return Page{}, err
 	}
 	rows, err := tx.QueryContext(ctx, "SELECT "+supplierColumns+supplierFilter+

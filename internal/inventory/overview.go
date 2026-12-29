@@ -20,6 +20,8 @@ type OverviewQuery struct {
 	Search, Product, Batch, Category, Brand, Supplier, Location, Status, ExpiryStatus string
 	ReceivedFrom, ReceivedTo, ExpiryFrom, ExpiryTo, UpdatedFrom, UpdatedTo, Cursor    string
 	Limit, WarningDays                                                                int
+	Actor                                                                             string
+	UseWarningPreference                                                              bool
 }
 
 type OverviewSummary struct {
@@ -61,6 +63,7 @@ type OverviewItem struct {
 }
 
 type OverviewPage struct {
+	WarningDays *int            `json:"warning_days,omitempty"`
 	Items       []OverviewItem  `json:"items"`
 	Summary     OverviewSummary `json:"summary"`
 	Next        *string         `json:"next_cursor"`
@@ -124,6 +127,7 @@ const overviewSource = `WITH vars AS (
 		AND (nullif($14,'') IS NULL OR r.received_at < (nullif($14,'')::date + 1)::timestamp AT TIME ZONE 'Asia/Colombo')
 		AND (nullif($15,'') IS NULL OR l.expiry_date >= nullif($15,'')::date)
 		AND (nullif($16,'') IS NULL OR l.expiry_date <= nullif($16,'')::date)
+		AND ($17 <> 'near' OR b.on_hand_quantity > 0)
 		AND ($17 = '' OR CASE WHEN l.expiry_date IS NULL THEN 'undated' WHEN l.expiry_date <= v.today THEN 'expired'
 			WHEN l.expiry_date <= v.today + v.warning THEN 'near' ELSE 'future' END = $17)
 ), stock AS (
@@ -171,7 +175,7 @@ const overviewProductFields = `jsonb_build_object(
 
 const overviewJoins = `LEFT JOIN categories c ON c.category_id = p.category_id LEFT JOIN brands b ON b.brand_id = p.brand_id`
 
-func (q OverviewQuery) args(v settings.Visibility) []any {
+func (q OverviewQuery) args(v settings.Visibility, reporting bool) []any {
 	hidden := func(key, value string) string {
 		if v.Enabled(key) {
 			return value
@@ -183,10 +187,13 @@ func (q OverviewQuery) args(v settings.Visibility) []any {
 	if !v.Enabled("category_name_english") && !v.Enabled("category_name_sinhala") && !v.Enabled("category_name_tamil") {
 		q.Category = ""
 	}
-	q.Location, q.Status = hidden("storage_location", q.Location), hidden("stock_status", q.Status)
+	q.Location = hidden("storage_location", q.Location)
+	if !reporting {
+		q.Status = hidden("stock_status", q.Status)
+		q.ExpiryStatus = hidden("expiry_status", q.ExpiryStatus)
+	}
 	q.ReceivedFrom, q.ReceivedTo = hidden("received_at", q.ReceivedFrom), hidden("received_at", q.ReceivedTo)
 	q.ExpiryFrom, q.ExpiryTo = hidden("expiry_date", q.ExpiryFrom), hidden("expiry_date", q.ExpiryTo)
-	q.ExpiryStatus = hidden("expiry_status", q.ExpiryStatus)
 	q.UpdatedFrom, q.UpdatedTo = hidden("last_updated", q.UpdatedFrom), hidden("last_updated", q.UpdatedTo)
 	return []any{q.WarningDays, q.Search, v.Enabled("sku"), v.Enabled("barcode"), v.Enabled("product_name"),
 		v.Enabled("batch_number"), q.Product, q.Category, q.Brand, q.Supplier, q.Location, q.Batch,
@@ -241,7 +248,16 @@ func (s Service) Overview(ctx context.Context, q OverviewQuery) (OverviewPage, e
 	if err != nil {
 		return out, err
 	}
-	args := q.args(v)
+	if q.UseWarningPreference {
+		q.WarningDays, err = ExpiryWarningDays(ctx, tx, q.Actor)
+		if err != nil {
+			return out, err
+		}
+	}
+	if v.Enabled("near_expiry_batches") {
+		out.WarningDays = &q.WarningDays
+	}
+	args := q.args(v, false)
 	var pricesJSON []byte
 	err = tx.QueryRowContext(ctx, overviewSource+`
 		SELECT (SELECT today::text FROM vars), count(*), count(*) FILTER (WHERE stock_status = 'in_stock'),
@@ -343,7 +359,13 @@ func (s Service) OverviewDetails(ctx context.Context, q OverviewQuery) (Overview
 	if err != nil {
 		return out, err
 	}
-	args := q.args(v)
+	if q.UseWarningPreference {
+		q.WarningDays, err = ExpiryWarningDays(ctx, tx, q.Actor)
+		if err != nil {
+			return out, err
+		}
+	}
+	args := q.args(v, false)
 	var raw []byte
 	var offer string
 	err = tx.QueryRowContext(ctx, overviewSource+` SELECT `+overviewProductFields+`,

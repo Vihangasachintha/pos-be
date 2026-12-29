@@ -60,7 +60,7 @@ func dateRange(q url.Values, from, to string) bool {
 	return q.Get(from) == "" || q.Get(to) == "" || q.Get(from) <= q.Get(to)
 }
 
-func (api inventoryRoutes) overview(w http.ResponseWriter, r *http.Request, _, _ string) error {
+func (api inventoryRoutes) overview(w http.ResponseWriter, r *http.Request, actor, _ string) error {
 	q, limit, err := stockQuery(r.URL.RawQuery, []string{"batch_id", "category_id", "brand_id", "supplier_id", "location_id"},
 		[]string{"received_from", "received_to", "expiry_from", "expiry_to", "updated_from", "updated_to"},
 		map[string][]string{"stock_status": {"out", "low", "in_stock", "inactive"},
@@ -74,7 +74,8 @@ func (api inventoryRoutes) overview(w http.ResponseWriter, r *http.Request, _, _
 		Supplier: q.Get("supplier_id"), Location: q.Get("location_id"), Status: q.Get("stock_status"),
 		ExpiryStatus: q.Get("expiry_status"), ReceivedFrom: q.Get("received_from"), ReceivedTo: q.Get("received_to"),
 		ExpiryFrom: q.Get("expiry_from"), ExpiryTo: q.Get("expiry_to"), UpdatedFrom: q.Get("updated_from"),
-		UpdatedTo: q.Get("updated_to"), Cursor: q.Get("cursor"), Limit: limit, WarningDays: inventory.DefaultWarningDays,
+		UpdatedTo: q.Get("updated_to"), Cursor: q.Get("cursor"), Limit: limit, WarningDays: inventory.DefaultWarningDays, Actor: actor,
+		UseWarningPreference: !q.Has("warning_days"),
 	}
 	if q.Has("warning_days") {
 		params.WarningDays, _ = strconv.Atoi(q.Get("warning_days"))

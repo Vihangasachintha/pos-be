@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"herathsuperpos/backend/internal/identity"
+	"herathsuperpos/backend/internal/reporting"
 	"herathsuperpos/backend/internal/sales"
 )
 
@@ -241,6 +242,18 @@ func TestSplitSaleReplayAndSnapshots(t *testing.T) {
 		result.Summary["gross_profit"] != "460.00" {
 		t.Fatalf("credit reconciliation: %+v", result)
 	}
+	var board reporting.Dashboard
+	adminRequest(t, f, cookie, "GET", "/dashboard?panel=sales", nil, 200, &board)
+	if board.Sales.Data == nil || string(board.Sales.Data.Revenue) != `"615.00"` ||
+		string(board.Sales.Data.Transactions) != "1" || len(board.Sales.Data.Recent) != 1 {
+		t.Fatalf("dashboard disagrees with the split-sale and credit reconciliation: %+v", board.Sales)
+	}
+	var recent map[string]any
+	if err := json.Unmarshal(board.Sales.Data.Recent[0], &recent); err != nil ||
+		recent["payment_method"] != "split" || recent["grand_total"] != "930.00" {
+		t.Fatalf("dashboard lost the original invoice total or split tender: %v, %v", recent, err)
+	}
+
 	if err := f.owner.QueryRow(`SELECT count(*)=1 AND min(quantity_change)=1 AND min(unit_cost)=80
 		FROM stock_movements WHERE movement_type='return'`).Scan(&evidence); err != nil || !evidence {
 		t.Fatalf("refund stock and historical cost: %t %v", evidence, err)
