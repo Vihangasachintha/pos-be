@@ -15,7 +15,7 @@ This register records observed verification and outstanding acceptance. Keep the
 | M09 | Expenses, alert preferences and inbox | Accepted | Owner confirmed M09 complete on 2026-12-27 after P14–P15 and the M09 portions of T10, T11 and T19 passed locally. [M09 acceptance](#m09-owner-acceptance--2026-12-27) |
 | M10 | Dashboard and cross-page reconciliation | Accepted | Owner approved M10 on 2026-12-29. [Owner acceptance](#m10-owner-acceptance--2026-12-29) |
 | M11 | Hardening, recovery and staff acceptance | Accepted | Owner accepted the verified candidate on 2026-12-30. Staff, independent review and deployment evidence are still open. [Owner acceptance](#m11-owner-acceptance--2026-12-30) |
-| M12 | Supervised pilot and handover | Pending | — |
+| M12 | Supervised pilot and handover | Blocked | Local rehearsal and handover preparation recorded. Live entry requires an authorized window and write freeze, a qualified HTTPS sales build, sustained-load qualification and outstanding deployment and human reviews. [M12 run record](#m12-run-record--2026-12-30) |
 
 ## Acceptance register
 
@@ -360,6 +360,27 @@ On 2026-12-30 the dedicated load result and candidate evidence were confirmed. S
 ### M11 owner acceptance · 2026-12-30
 
 The owner accepted M11 for candidate `m11-local-candidate-3-2026-12-29` after local verification. The outstanding checks above still need evidence before release. M12 remains pending. The store owner and a named operator must authorize the pilot window and write freeze. [Candidate manifest](../../../.work/m11-candidate-final/manifest.json) · [M12 entry conditions](Herath_SuperPOS_Phases.md#m12--supervised-pilot-and-handover)
+
+## M12 run record · 2026-12-30
+
+Windows staging with backend `7e23d10`, frontend `3c6bd29`, Go 1.26.4, Node 22.20.0, npm 10.9.3, Microsoft Edge and disposable PostgreSQL 18.7. Reviewed the three guides, the M08 and M09 branches feeding M10, M10 owner acceptance, M11 acceptance and the Development Plan pp. 25 and 50–53. Verified the size and SHA-256 of all 10 files in the exact M11 candidate `m11-local-candidate-3-2026-12-29`, including the binary used for recovery and the packaged Angular bundle. [M10 acceptance](#m10-owner-acceptance--2026-12-29) · [M11 acceptance](#m11-owner-acceptance--2026-12-30) · [Artifact verification](../../../.work/m12-candidate-verification.json)
+
+Added the cutover and recovery checklist, opening and closing sign-off record, monitoring and support rota, and a read-only PostgreSQL control report. The store-day browser test now covers receipt replay, lookup by all three names, the follow-up receipt and damage transfer, and posted expense reminder resolution. [Pilot runbook](M12_PILOT.md) · [Control report](../../dev/m12-pilot-controls.sql) · [Browser scenario](../../../fe/test/browser/release-day.spec.ts)
+
+### Synthetic rehearsal evidence
+
+| Check | Observed result and evidence |
+| --- | --- |
+| M11 prerequisites and Go | Formatting, `go mod tidy -diff`, `go mod verify`, `go vet -tags=integration ./...`, `go test -race -count=1 ./...` and the Go build passed. Clean install applied 13 migrations and repeat applied zero. `go test -race -v -count=1 -tags=integration ./...` passed the populated v12 upgrade and forced lock failure, access and revocation, expiry, stock and payment rollback and exact financial reconciliation. [PostgreSQL suite](../../../.work/m12-baseline-pg.log) |
+| Angular and contracts | Generated API drift, 20 Node tests, workbook checksum, Angular type check, strict targeted TypeScript check of the browser scenario and production bundle build passed. The production build passed on retry after the sandbox blocked Angular's parent-directory reads. [Frontend scripts](../../../fe/package.json) |
+| Packaged browser suite | All 21 Edge scenarios passed against the accepted bundle, Go API and one alert worker on isolated PostgreSQL. [Full browser run](../../../fe/test-results/m12-full-browser/.last-run.json) |
+| Focused pilot | The finished rehearsal reconciled one LKR 930.00 invoice, LKR 530.00 cash and LKR 400.00 card, one LKR 315.00 credit and LKR 615.00 net sales and collections. Receipt replay added no lots. The closing receipt count was two. The database matched nine physical cartons, seven available and two damaged, plus 5.500 kg available, with zero ledger differences and LKR 1,270.00 in carrying cost. Dated expenses were LKR 12,345,678.90 and the one due-today reminder resolved. Earlier test runs exposed an omitted condition in the damage request and an inbox navigation race. The corrected test sends the condition and waits for the worker's reminder before opening the inbox. [Focused Edge run](../../../fe/test-results/m12-pilot-browser/.last-run.json) · [Opening controls](../../../.work/m12-pilot-opening.json) · [Closing controls](../../../.work/m12-pilot-closing.json) · [Reconciliation](../../../.work/m12-pilot-reconciliation.log) |
+| Recovery and rollback | Reran encrypted backup, isolated point-in-time recovery and previous-build read-back on the accepted binary. Backup took 7.25 s, recovery took 12.04 s, and the gap to the last recovered commit was 6.59 s. The drill compared 19 tables plus the image and configuration, checked denied writes, redaction and compatible rollback, and recovered a missed alert 2.24 s after worker restart. [Recovery evidence](../../../.work/m11-recovery-8znwZa/results.json) |
+| Sustained load | The earlier dedicated M11 test passed its p95 targets. The M12 rerun used the same 10,000 products, 100,000 lines, five users and ten-minute sample. Three 20-line sales returned HTTP 503 and the harness withheld aggregate latency results after request failures. A separate read-only check during the run reconciled 570 committed sale commands with invoices, lines, payments and the ledger. A shorter retry with the same data volume and users passed and reconciled all 15 sales. The cause of the HTTP 503s was not established. Sustained-load qualification remains open. [M11 capacity evidence](../../../.work/m11-isolated-load-pg.log) · [M12 load log](../../../.work/m12-load-pg.log) · [Committed facts check](../../../.work/m12-load-commit-check.json) · [Short retry](../../../.work/m12-load-smoke-pg.log) |
+
+### Actual pilot and handover status
+
+The live gate is blocked. The exact accepted candidate rejected an HTTPS origin when the development sales writer was enabled. A live release requires approved production pricing and settlement rules, active checkout integration validation and acceptance of a candidate that can post on the approved HTTPS origin. Staff execution, independent reviews, fluent Sinhala and Tamil review, per-placement visual inspection, target host and LAN, authorized sanitized-clone upgrade, independent backup custody, paired remote CI and release tagging still require evidence. The live window, write freeze and approved pilot stock require owner and operator authorization. Actual opening and closing signatures, first trading cycle, owner decision and the second authorized operator's support and restore walkthrough remain open. [Startup evidence](../../../.work/m12-https-sales-check.log) · [Open decisions](M01_DECISIONS.md) · [Pilot sign-off and rota](M12_PILOT.md)
 
 ## Run record template
 
