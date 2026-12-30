@@ -26,6 +26,22 @@ func Open(url string) (*sql.DB, error) {
 	return db, nil
 }
 
+// BeginReport uses the current filter values when planning interactive reads.
+// Generic plans obscure selective predicates and can trigger costly JIT
+// compilation on short requests.
+func BeginReport(ctx context.Context, db *sql.DB) (*sql.Tx, error) {
+	tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if err != nil {
+		return nil, err
+	}
+	if _, err := tx.ExecContext(ctx, `SELECT set_config('plan_cache_mode','force_custom_plan',true),
+		set_config('jit','off',true)`); err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
+	return tx, nil
+}
+
 // Migrate applies pending SQL migrations under a PostgreSQL session lock.
 func Migrate(ctx context.Context, db *sql.DB, files fs.FS) ([]*goose.MigrationResult, error) {
 	locker, err := lock.NewPostgresSessionLocker()

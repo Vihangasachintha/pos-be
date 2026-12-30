@@ -5,15 +5,20 @@ package database_test
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/hex"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/stdlib"
 
 	"herathsuperpos/backend/internal/database"
@@ -309,11 +314,52 @@ func TestMigrationLifecycle(t *testing.T) {
 		AND grand_total = 100)`, invoiceID).Scan(&valid); err != nil || !valid {
 		t.Fatalf("refund upgrade must preserve the existing invoice: %t, %v", valid, err)
 	}
+	seed, err := os.ReadFile("../../fixtures/m11/upgrade-v12.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, string(seed)); err != nil {
+		t.Fatalf("prepare sanitized version 12 store: %v", err)
+	}
+	before := upgradeFacts(t, ctx, db)
+	held, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer held.Rollback()
+	if _, err := held.ExecContext(ctx, "LOCK TABLE stock_balances IN ACCESS EXCLUSIVE MODE"); err != nil {
+		t.Fatal(err)
+	}
+	bounded := config.Copy()
+	bounded.RuntimeParams["lock_timeout"] = "750ms"
+	rehearsal := stdlib.OpenDB(*bounded)
+	defer rehearsal.Close()
+	started := time.Now()
+	_, err = database.Migrate(ctx, rehearsal, migrations.Files)
+	var lockFailure *pgconn.PgError
+	if !errors.As(err, &lockFailure) || lockFailure.Code != "55P03" {
+		t.Fatalf("expected migration DDL to time out behind the held stock lock: %v", err)
+	}
+	t.Logf("held-lock upgrade attempt returned in %s", time.Since(started))
+	if err := held.Rollback(); err != nil {
+		t.Fatal(err)
+	}
+	assertVersion(12)
+	assertTable("expenses", false)
+	assertTable("notifications", false)
+	if upgradeFacts(t, ctx, db) != before {
+		t.Fatal("failed upgrade changed existing store facts")
+	}
+	started = time.Now()
 	upgrade, err = database.Migrate(ctx, db, migrations.Files)
 	if err != nil || len(upgrade) != 1 {
 		t.Fatalf("expense and notification upgrade: applied %d, error %v", len(upgrade), err)
 	}
 	assertVersion(13)
+	t.Logf("version 12 to 13 applied in %s with no competing writer", time.Since(started))
+	if upgradeFacts(t, ctx, db) != before {
+		t.Fatal("upgrade changed sanitized accounts, receipts, stock, invoice, payment, refund or image reference")
+	}
 	for _, name := range []string{"expenses", "notification_settings", "notifications"} {
 		assertTable(name, true)
 	}
@@ -327,6 +373,23 @@ func TestMigrationLifecycle(t *testing.T) {
 		t.Fatalf("repeated M09 upgrade: applied %d, error %v", len(repeat), err)
 	}
 	t.Log("fresh and repeated migration, failure rollback, and forward upgrade verified")
+}
+
+func upgradeFacts(t *testing.T, ctx context.Context, db *sql.DB) string {
+	t.Helper()
+	var parts []string
+	for _, table := range []string{"admin_accounts", "field_settings", "products", "stock_receipts",
+		"stock_batches", "stock_balances", "stock_movements", "sales", "sale_items", "sale_payments",
+		"refunds", "refund_items", "command_receipts"} {
+		parts = append(parts, fmt.Sprintf(`SELECT '%[1]s', coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)),'[]')
+			FROM %[1]s t`, table))
+	}
+	var facts string
+	query := "SELECT jsonb_object_agg(name, data)::text FROM (" + strings.Join(parts, " UNION ALL ") + ") facts(name,data)"
+	if err := db.QueryRowContext(ctx, query).Scan(&facts); err != nil {
+		t.Fatal(err)
+	}
+	return facts
 }
 
 func TestReadinessAgainstPostgres(t *testing.T) {

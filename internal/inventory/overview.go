@@ -101,7 +101,7 @@ type OverviewDetails struct {
 const overviewSource = `WITH vars AS (
 	SELECT (transaction_timestamp() AT TIME ZONE 'Asia/Colombo')::date AS today, $1::int AS warning,
 		$2::text AS search, $3::boolean AS sku, $4::boolean AS barcode, $5::boolean AS names, $6::boolean AS batch_names
-), matching_products AS (
+), matching_products AS NOT MATERIALIZED (
 	SELECT p.*, (v.search = '' OR (v.sku AND strpos(lower(p.sku),lower(v.search)) > 0)
 		OR (v.barcode AND strpos(lower(p.barcode),lower(v.search)) > 0)
 		OR (v.names AND (strpos(lower(p.product_name_english),lower(v.search)) > 0
@@ -127,9 +127,10 @@ const overviewSource = `WITH vars AS (
 		AND (nullif($14,'') IS NULL OR r.received_at < (nullif($14,'')::date + 1)::timestamp AT TIME ZONE 'Asia/Colombo')
 		AND (nullif($15,'') IS NULL OR l.expiry_date >= nullif($15,'')::date)
 		AND (nullif($16,'') IS NULL OR l.expiry_date <= nullif($16,'')::date)
-		AND ($17 <> 'near' OR b.on_hand_quantity > 0)
-		AND ($17 = '' OR CASE WHEN l.expiry_date IS NULL THEN 'undated' WHEN l.expiry_date <= v.today THEN 'expired'
-			WHEN l.expiry_date <= v.today + v.warning THEN 'near' ELSE 'future' END = $17)
+		AND ($17 = '' OR ($17 = 'undated' AND l.expiry_date IS NULL)
+			OR ($17 = 'expired' AND l.expiry_date <= v.today)
+			OR ($17 = 'near' AND l.expiry_date > v.today AND l.expiry_date <= v.today + v.warning AND b.on_hand_quantity > 0)
+			OR ($17 = 'future' AND l.expiry_date > v.today AND l.expiry_date > v.today + v.warning))
 ), stock AS (
 	SELECT product_id, sum(on_hand_quantity) AS physical,
 		coalesce(sum(on_hand_quantity) FILTER (WHERE eligible),0) AS available,
@@ -239,7 +240,7 @@ func (p *OverviewItem) visible(v settings.Visibility, offer string) error {
 
 func (s Service) Overview(ctx context.Context, q OverviewQuery) (OverviewPage, error) {
 	out := OverviewPage{Items: []OverviewItem{}}
-	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	tx, err := database.BeginReport(ctx, s.db)
 	if err != nil {
 		return out, err
 	}
@@ -350,7 +351,7 @@ func retailValue(prices [][3]string) (string, error) {
 
 func (s Service) OverviewDetails(ctx context.Context, q OverviewQuery) (OverviewDetails, error) {
 	out := OverviewDetails{Batches: []OverviewBatch{}}
-	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	tx, err := database.BeginReport(ctx, s.db)
 	if err != nil {
 		return out, err
 	}

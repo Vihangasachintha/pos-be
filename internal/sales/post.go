@@ -3,6 +3,7 @@ package sales
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"slices"
@@ -199,12 +200,30 @@ func priceLines(items []Item, products map[string]product) ([]pricedLine, []inve
 	return lines, issue, nil
 }
 
+type saleItemSnapshot struct {
+	ID          string  `json:"sale_item_id"`
+	Product     string  `json:"product_id"`
+	Batch       string  `json:"batch_id"`
+	SKU         string  `json:"sku"`
+	Barcode     *string `json:"barcode"`
+	Name        string  `json:"product_name"`
+	Unit        string  `json:"unit_of_measure"`
+	Quantity    string  `json:"quantity"`
+	ListPrice   string  `json:"unit_selling_price"`
+	BilledPrice string  `json:"unit_billing_price"`
+	UnitCost    string  `json:"unit_cost_at_sale"`
+	Discount    string  `json:"discount_amount"`
+	Tax         string  `json:"tax_amount"`
+	Total       string  `json:"line_total"`
+}
+
 func writeItems(ctx context.Context, tx *sql.Tx, id string, lines []pricedLine, allocations []inventory.IssueAllocation, basket totals) error {
 	net := make([]int64, len(lines))
 	for i, line := range lines {
 		net[i] = line.billed - line.invoiceDiscount - line.loyaltyDiscount
 	}
 	lineTaxes := distribute(basket.tax, net, basket.subtotal-basket.discount)
+	snapshots := make([]saleItemSnapshot, 0, len(allocations))
 	for i, line := range lines {
 		var splits []inventory.IssueAllocation
 		for len(allocations) > 0 && allocations[0].RequestIndex == i {
@@ -224,15 +243,35 @@ func writeItems(ctx context.Context, tx *sql.Tx, id string, lines []pricedLine, 
 		}
 		taxes := distribute(lineTaxes[i], remaining, net[i])
 		for j, split := range splits {
-			if err := database.ExpectOne(tx.ExecContext(ctx, `INSERT INTO sale_items (sale_item_id,transaction_id,product_id,batch_id,
-				sku,barcode,product_name,unit_of_measure,quantity,unit_selling_price,unit_billing_price,unit_cost_at_sale,
-				discount_amount,tax_amount,line_total) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-				split.LineID, id, line.id, split.BatchID, line.sku, line.barcode, line.name, line.unit, split.Quantity,
-				line.listPrice, line.billedPrice, split.UnitCost, amount(offers[j]+discounts[j]), amount(taxes[j]),
-				amount(remaining[j]+taxes[j]))); err != nil {
-				return err
-			}
+			snapshots = append(snapshots, saleItemSnapshot{
+				ID: split.LineID, Product: line.id, Batch: split.BatchID, SKU: line.sku, Barcode: line.barcode,
+				Name: line.name, Unit: line.unit, Quantity: split.Quantity, ListPrice: line.listPrice,
+				BilledPrice: line.billedPrice, UnitCost: split.UnitCost, Discount: amount(offers[j] + discounts[j]),
+				Tax: amount(taxes[j]), Total: amount(remaining[j] + taxes[j]),
+			})
 		}
+	}
+	payload, err := json.Marshal(snapshots)
+	if err != nil {
+		return err
+	}
+	result, err := tx.ExecContext(ctx, `INSERT INTO sale_items (sale_item_id,transaction_id,product_id,batch_id,
+		sku,barcode,product_name,unit_of_measure,quantity,unit_selling_price,unit_billing_price,unit_cost_at_sale,
+		discount_amount,tax_amount,line_total)
+		SELECT sale_item_id,$1,product_id,batch_id,sku,barcode,product_name,unit_of_measure,quantity,unit_selling_price,
+			unit_billing_price,unit_cost_at_sale,discount_amount,tax_amount,line_total
+		FROM jsonb_to_recordset($2::jsonb) AS fact(sale_item_id uuid,product_id uuid,batch_id uuid,sku text,barcode text,
+			product_name text,unit_of_measure text,quantity numeric,unit_selling_price numeric,unit_billing_price numeric,
+			unit_cost_at_sale numeric,discount_amount numeric,tax_amount numeric,line_total numeric)`, id, payload)
+	if err != nil {
+		return err
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count != int64(len(snapshots)) {
+		return fmt.Errorf("inserted %d of %d sale item snapshots", count, len(snapshots))
 	}
 	return nil
 }

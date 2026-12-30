@@ -96,21 +96,21 @@ func writeLedgerChange(ctx context.Context, tx *sql.Tx, change ledgerChange, at 
 	if after > maxBucketQuantity {
 		return "", database.InvalidField("on_hand_quantity")
 	}
-	if err := database.ExpectOne(tx.ExecContext(ctx, `INSERT INTO stock_balances
+	var id string
+	err := tx.QueryRowContext(ctx, `WITH balance AS (
+		INSERT INTO stock_balances
 		(product_id,batch_id,storage_location_id,stock_condition,on_hand_quantity,updated_at)
 		VALUES ($1,$2,$3,$4,$5,$6)
 		ON CONFLICT (product_id,batch_id,storage_location_id,stock_condition)
-		DO UPDATE SET on_hand_quantity = excluded.on_hand_quantity, updated_at = excluded.updated_at`,
-		change.Product, change.Batch, change.Location, change.Condition, decimalQuantity(after), at)); err != nil {
-		return "", err
-	}
-	var id string
-	err := tx.QueryRowContext(ctx, `INSERT INTO stock_movements
+		DO UPDATE SET on_hand_quantity = excluded.on_hand_quantity, updated_at = excluded.updated_at
+		RETURNING product_id,batch_id,storage_location_id,stock_condition,on_hand_quantity,updated_at
+	) INSERT INTO stock_movements
 		(movement_date_and_time,movement_type,product_id,batch_id,storage_location_id,stock_condition,
 		quantity_before,quantity_change,quantity_after,unit_cost,reference_number,reason,notes,admin_id)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,nullif($12,''),nullif($13,''),$14)
-		RETURNING movement_id`, at, kind, change.Product, change.Batch, change.Location, change.Condition,
-		decimalQuantity(change.Before.Quantity), signedQuantity(change.Delta), decimalQuantity(after),
+		SELECT updated_at,$7,product_id,batch_id,storage_location_id,stock_condition,
+			$8,$9,on_hand_quantity,$10,$11,nullif($12,''),nullif($13,''),$14 FROM balance
+		RETURNING movement_id`, change.Product, change.Batch, change.Location, change.Condition,
+		decimalQuantity(after), at, kind, decimalQuantity(change.Before.Quantity), signedQuantity(change.Delta),
 		change.Cost, reference, reason, notes, actor).Scan(&id)
 	return id, err
 }

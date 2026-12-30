@@ -328,29 +328,36 @@ func (c Catalogue) Products(ctx context.Context, f ProductFilter) (ProductPage, 
 		q = ""
 	}
 	const exact = `CASE WHEN $1 <> '' AND (($2 AND p.sku = $1) OR ($3 AND p.barcode = $1)) THEN '0' ELSE '1' END`
-	const where = ` WHERE ($1 = '' OR ` + exact + ` = '0' OR ($4 AND
+	const where = ` WHERE ($1 = '' OR ($2 AND p.sku = $1) OR ($3 AND p.barcode = $1) OR ($4 AND
 		(strpos(lower(p.product_name_english), lower($1)) > 0 OR
 		 strpos(lower(p.product_name_sinhala), lower($1)) > 0 OR
 		 strpos(lower(p.product_name_tamil), lower($1)) > 0)))
 		AND ($5 = '' OR p.product_status = $5)
-		AND ($6 = '' OR (` + stockStatus + `) = $6)
 		AND (nullif($7, '')::uuid IS NULL OR p.category_id = nullif($7, '')::uuid)
 		AND (nullif($8, '')::uuid IS NULL OR p.brand_id = nullif($8, '')::uuid)`
 	args := []any{q, sku, barcode, names, f.Status, f.StockStatus, f.Category, f.Brand}
+	selection := " FROM products p" + where + " AND $6::text = ''"
+	if f.StockStatus != "" {
+		selection = " FROM products p" + stockJoin + where + " AND (" + stockStatus + ") = $6"
+	}
 	out := ProductPage{Items: []Product{}}
 	var countErr error
 	if q == "" && f.Status == "" && f.StockStatus == "" && f.Category == "" && f.Brand == "" {
 		out.Total, countErr = ProductCount(ctx, tx)
 	} else {
-		countErr = tx.QueryRowContext(ctx, "SELECT count(*) FROM products p"+stockJoin+where, args...).Scan(&out.Total)
+		countErr = tx.QueryRowContext(ctx, "SELECT count(*)"+selection, args...).Scan(&out.Total)
 	}
 	if countErr != nil {
 		return out, countErr
 	}
 	rank, cursor, _ := strings.Cut(f.Cursor, ":")
-	rows, err := tx.QueryContext(ctx, "SELECT "+productSelect+productLabels+", "+stockColumns+", "+exact+productJoins+stockJoin+where+
+	// Limit the selection before reading stock and display labels for each page row.
+	rows, err := tx.QueryContext(ctx, "WITH page AS (SELECT p.product_id, "+exact+" AS match_rank"+selection+
 		" AND (nullif($10, '')::uuid IS NULL OR ("+exact+", p.product_id) > ($9, nullif($10, '')::uuid))"+
-		" ORDER BY "+exact+", p.product_id LIMIT $11", append(args, rank, cursor, f.Limit+1)...)
+		" ORDER BY match_rank, p.product_id LIMIT $11) SELECT "+productSelect+productLabels+", "+stockColumns+", page.match_rank"+
+		productJoins+` JOIN page USING (product_id) LEFT JOIN LATERAL (
+			SELECT quantity, nearest_expiry FROM stock_availability WHERE product_id = p.product_id LIMIT 1
+		) a ON true ORDER BY page.match_rank,p.product_id`, append(args, rank, cursor, f.Limit+1)...)
 	if err != nil {
 		return out, err
 	}

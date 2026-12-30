@@ -116,3 +116,5 @@ The [backend CI workflow](.github/workflows/m01.yml) runs Go checks and PostgreS
 For hosting, build and run the Go API independently from the Angular static bundle. Configure the web host to route API requests to the Go service over the chosen HTTPS origin. Keep PostgreSQL private to the API and run migrations with separate credentials. SaaS tenant isolation belongs to a later design decision.
 
 See the [progress register](docs/superpos/PROGRESS.md), [baseline and mapping](docs/superpos/M01_BASELINE.md), and [decision record](docs/superpos/M01_DECISIONS.md).
+
+For release verification, load, isolated backup and point-in-time recovery, and staff acceptance, use the [M11 runbook](docs/superpos/M11_RELEASE.md).

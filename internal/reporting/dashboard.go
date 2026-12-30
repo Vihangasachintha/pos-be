@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"herathsuperpos/backend/internal/catalogue"
+	"herathsuperpos/backend/internal/database"
 	"herathsuperpos/backend/internal/expenses"
 	"herathsuperpos/backend/internal/inventory"
 	"herathsuperpos/backend/internal/sales"
@@ -61,7 +62,7 @@ type Dashboard struct {
 
 func Read(ctx context.Context, db *sql.DB, actor, trace, only string) (Dashboard, error) {
 	out := Dashboard{RequestID: trace}
-	tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	tx, err := database.BeginReport(ctx, db)
 	if err != nil {
 		return out, err
 	}

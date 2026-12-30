@@ -50,12 +50,28 @@ type ReturnAllocation struct {
 type stockProduct struct{ unit, status string }
 
 func lockStockProducts(ctx context.Context, tx *sql.Tx, products map[string]stockProduct) error {
-	for _, id := range slices.Sorted(maps.Keys(products)) {
-		unit, status, err := lockStockProduct(ctx, tx, id)
-		if err != nil {
+	ids := slices.Sorted(maps.Keys(products))
+	rows, err := tx.QueryContext(ctx, `SELECT product_id,unit_of_measure,product_status FROM products
+		WHERE product_id = ANY($1::text[]::uuid[]) ORDER BY product_id FOR UPDATE`, ids)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	found := 0
+	for rows.Next() {
+		var id string
+		var product stockProduct
+		if err := rows.Scan(&id, &product.unit, &product.status); err != nil {
 			return err
 		}
-		products[id] = stockProduct{unit, status}
+		products[id] = product
+		found++
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if found != len(ids) {
+		return database.ErrNotFound
 	}
 	return nil
 }

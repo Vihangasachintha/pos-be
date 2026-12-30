@@ -50,6 +50,7 @@ func (s Service) listen(ctx context.Context, config *pgx.ConnConfig, zone *time.
 	if _, err := conn.Exec(start, "LISTEN superpos_alerts"); err != nil {
 		return err
 	}
+	var lastHeartbeat time.Time
 	for ctx.Err() == nil {
 		// Choose the deadline before scanning so a scan crossing midnight is followed
 		// immediately by another scan. The scan itself uses database time.
@@ -61,6 +62,10 @@ func (s Service) listen(ctx context.Context, config *pgx.ConnConfig, zone *time.
 		stop()
 		if err != nil {
 			return err
+		}
+		if time.Since(lastHeartbeat) >= recoveryInterval {
+			slog.Info("alert scan complete")
+			lastHeartbeat = time.Now()
 		}
 		for {
 			wait, stop := context.WithDeadline(ctx, next)

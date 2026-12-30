@@ -190,11 +190,13 @@ func TestSplitSaleReplayAndSnapshots(t *testing.T) {
 		Items   []map[string]any
 		Summary map[string]any
 	}
-	for _, query := range []string{got.Invoice, "Original cartons", "Produce", "0000000000101", fixture.Sale.Request["payments"].([]any)[1].(map[string]any)["payment_reference"].(string)} {
+	for _, query := range []string{got.Invoice, "Original cartons", "Produce", "0000000000101", "0000000000102",
+		fixture.Sale.Request["payments"].([]any)[1].(map[string]any)["payment_reference"].(string)} {
 		var result history
 		expectSaleResponse(t, readSales(t, f, cookie, "/api/v1/sales?q="+url.QueryEscape(query)+"&limit=1&payment_method=card&payment_status=paid&total_min=930.00&total_max=930.00&discount_applied=yes"), 200, "", &result)
 		if len(result.Items) != 1 || result.Items[0]["id"] != got.ID || result.Items[0]["item_count"] != float64(2) ||
-			result.Items[0]["payment_method"] != "split" || result.Summary["total_collected"] != "930.00" {
+			result.Items[0]["payment_method"] != "split" || result.Summary["total_collected"] != "930.00" ||
+			result.Summary["total_transactions"] != float64(1) || result.Summary["total_discounts"] != "70.00" {
 			t.Fatalf("matching sale by %s: %+v", query, result)
 		}
 	}
